@@ -1,4 +1,3 @@
-
 import torch
 import pyro
 import pyro.distributions as dist
@@ -100,7 +99,7 @@ def main():
     data: list[np.ndarray]
     data = train_test_split(x, y, random_state=0, test_size=0.3)
     x_train, x_test, y_train, y_test = data
-    x_train, x_test = x_train[:, [1, 6]], x_test[:, [1, 6]]
+    x_train, x_test = x_train[:, [1, 4]], x_test[:, [1, 4]]
 
     scaler = StandardScaler()
     x_train_scaled = scaler.fit_transform(x_train)

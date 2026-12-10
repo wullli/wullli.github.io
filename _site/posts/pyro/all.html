@@ -30,7 +30,6 @@
   <meta property="article:tag" content="bayesian inference">
   <meta property="article:tag" content="variational inference">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Probabilistic Programming with Pyro (all chapters)","description":"From the basics of probabilistic programming in Pyro to unsupervised item response models.","url":"https://wullli.github.io/posts/pyro/all.html","mainEntityOfPage":"https://wullli.github.io/posts/pyro/all.html","datePublished":"2026-10-13","dateModified":"2026-10-13","author":{"@type":"Person","name":"Pascal Wullschleger","url":"https://wullli.github.io/"},"keywords":"pyro, probabilistic programming, bayesian inference, variational inference","inLanguage":"en","isPartOf":{"@type":"Blog","name":"Probabilistic Programming with Pyro","url":"https://wullli.github.io/posts/pyro.html"}}</script>
-  <meta name="robots" content="noindex">
   <link rel="stylesheet" href="../../katex/katex.min.css">
 </head>
 <body>
@@ -361,7 +360,12 @@ step by step.</p>
         <section class="series-chapter" id="chapter-3">
           <h2 class="chapter-title"><span class="chapter-num">Part 3</span>Pyro Fundamentals <span class="draft-badge">Draft</span></h2>
           <div class="post-body">
-<h3>The Diabetes dataset</h3>
+<h3>Overview</h3>
+<p>In this part of the series, we will implement the example BNN from the last part in pyro and test the implementation on the Pima Indians Diabetes Database dataset 
+through openml. The dataset contains 768 instances of 9 attributes for a patient, with the target being a binary indicator whether or not the patient exhibited signs of
+diabetes when the measurements were taken. It therefore represents a binary classification problem. To match the example BNN, we will only consider 2 attributes as input
+for the classifier: Plasma glucose concentration a 2 hours in an oral glucose tolerance test and 2-Hour serum insulin (mu U/ml). </p>
+<h3>Building the BNN</h3>
 <p>Below follows the code for the Bayesian neural network (BNN) model from the previous part in Pyro.</p>
 <p>We start with the imports and some constants. We have 5 neurons in the hidden layer, two inputs and one output. 
 Furthermore, we set the prior for the BNN parameters to a standard normal.</p>
@@ -454,9 +458,82 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     pyro.sample(<span class="hljs-string">&quot;b_o&quot;</span>, dist.Normal(bias_o_loc, bias_o_scale).to_event(<span class="hljs-number">1</span>))
 </code></pre><p><img src="../../images/bnn_q_sample_diabetes.svg" alt="Left: the learned q for the diabetes BNN, with glucose and pedigree as inputs. Right: one sample from q, which is an ordinary network"></p>
 <p>Each sample from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> gives a slightly different network and therefore a slightly different prediction. The spread of these predictions is the uncertainty of our model.</p>
-<h5>Pyro Model</h5>
-<div class="code-fold"><details><summary>13 import lines</summary><pre><code class="hljs language-python">
-<span class="hljs-keyword">import</span> torch
+<h3>Fitting the Model</h3>
+<p>Defining how to fit the model is quite simple in Pyro:</p>
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">fit</span>(<span class="hljs-params">x_train, y_train</span>):
+    x_train_tensor = torch.as_tensor(x_train).<span class="hljs-built_in">float</span>()
+
+    y_train_tensor = torch.as_tensor(y_train).<span class="hljs-built_in">float</span>()
+
+    svi = SVI(model, guide, Adam({<span class="hljs-string">&quot;lr&quot;</span>: <span class="hljs-number">0.001</span>}), Trace_ELBO())
+    <span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">10_000</span>):
+        loss = svi.step(x_train_tensor, y_train_tensor)
+
+        <span class="hljs-keyword">if</span> step % <span class="hljs-number">1000</span> == <span class="hljs-number">0</span>:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Loss in step <span class="hljs-subst">{step}</span>: <span class="hljs-subst">{loss}</span>&quot;</span>)
+</code></pre><p>This converts the features and labels into tensors, creates an SVI optimizer that uses Adam for gradient descent and a <code>Trace_ELBO</code> loss. The <em>trace</em> here refers to the fact that Pyro needs to track what actual instances were sampled for random Variables and what parameter values were used to calculate the ELBO. In the background the fit and producing a <em>Trace</em> graph object for each execution of the model, containing the traced properties. Using the trace, the likelihood in the elbo can be calculated using ... .</p>
+<h3>Evaluation</h3>
+<p>First we define our main function. Initially we set a seed for reproducibility, fetch the data from openml and split it into a 70% train and 30% test split before <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span></span></span>-normalisation. We convert the binary target into an integer where 1 indicates a positive diagnosis and 0 a negative.
+To test if our model actually trains, we first run the same model with random parameters through the evaluation and calculate the F1 and CI. Later we fit the model and run the evaluation again.</p>
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():
+    pyro.set_rng_seed(<span class="hljs-number">0</span>)
+    x, y = fetch_openml(<span class="hljs-string">&quot;diabetes&quot;</span>, version=<span class="hljs-number">1</span>, return_X_y=<span class="hljs-literal">True</span>, as_frame=<span class="hljs-literal">False</span>)
+
+    data: <span class="hljs-built_in">list</span>[np.ndarray]
+    data = train_test_split(x, y, random_state=<span class="hljs-number">0</span>, test_size=<span class="hljs-number">0.3</span>)
+    x_train, x_test, y_train, y_test = data
+    x_train, x_test = x_train[:, [<span class="hljs-number">1</span>, <span class="hljs-number">4</span>]], x_test[:, [<span class="hljs-number">1</span>, <span class="hljs-number">4</span>]]
+
+    scaler = StandardScaler()
+    x_train_scaled = scaler.fit_transform(x_train)
+    x_test_scaled = scaler.transform(x_test)
+
+    y_train = (y_train == <span class="hljs-string">&quot;tested_positive&quot;</span>).astype(<span class="hljs-built_in">int</span>)
+    y_test = (y_test == <span class="hljs-string">&quot;tested_positive&quot;</span>).astype(<span class="hljs-built_in">int</span>)
+
+    pyro.clear_param_store()
+    guide(torch.as_tensor(x_train_scaled).<span class="hljs-built_in">float</span>())  <span class="hljs-comment"># creates w_h_loc, w_h_scale, w_o_</span>
+
+    f1, ci = evaluate(x_test_scaled, y_test)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score before: <span class="hljs-subst">{f1}</span>, CI: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
+
+    fit(x_train_scaled, y_train)
+
+    f1, ci = evaluate(x_test_scaled, y_test)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score after: <span class="hljs-subst">{f1}</span>, CI: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
+</code></pre><p>The evaluation function takes the test data, converts it into tensors and takes 500 samples from the posterior distribution to estimate the performance of our model. We can get the confidence intervals for our predictions by simply looking up the percentiles on the 500 samples. For the point estimate we use the mean over the 500 samples.</p>
+<h4></h4>
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">x_test, y_test</span>):
+    x_test_tensor = torch.as_tensor(x_test).<span class="hljs-built_in">float</span>()
+    y_test_tensor = torch.as_tensor(y_test).<span class="hljs-built_in">float</span>().detach().numpy()
+
+    predictive = Predictive(model, guide=guide, num_samples=<span class="hljs-number">500</span>)(x_test_tensor, <span class="hljs-literal">None</span>)
+
+
+    y_pred_scores = np.array([score(y_pred_p, y_test_tensor) <span class="hljs-keyword">for</span> y_pred_p <span class="hljs-keyword">in</span> predictive[<span class="hljs-string">&quot;p&quot;</span>]])
+
+    ci_lower = np.percentile(y_pred_scores, <span class="hljs-number">2.5</span>)
+    ci_upper = np.percentile(y_pred_scores, <span class="hljs-number">97.5</span>)
+
+    mean_score = score(predictive[<span class="hljs-string">&quot;p&quot;</span>].mean(dim=<span class="hljs-number">0</span>), y_test_tensor)
+    <span class="hljs-keyword">return</span> mean_score, (ci_lower, ci_upper) 
+</code></pre><pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">score</span>(<span class="hljs-params">y_pred_p: torch.Tensor, y_test_tensor</span>):
+    y_pred = y_pred_p &gt; <span class="hljs-number">0.5</span>
+    <span class="hljs-keyword">return</span> f1_score(y_test_tensor, y_pred.detach().numpy(), average=<span class="hljs-string">&#x27;macro&#x27;</span>)
+</code></pre><pre><code class="hljs">F1 score before: 0.4713631865413162, CI: [0.40463917525773196, 0.6500277140928833]
+Loss in step 0: 383.72550159692764
+Loss in step 1000: 326.34576147794724
+Loss in step 2000: 318.8103500008583
+Loss in step 3000: 307.4944089651108
+Loss in step 4000: 309.21527421474457
+Loss in step 5000: 307.93951135873795
+Loss in step 6000: 304.6851567029953
+Loss in step 7000: 310.8294025659561
+Loss in step 8000: 308.0360019207001
+Loss in step 9000: 307.19950807094574
+F1 score after: 0.6944444444444444, CI: [0.6124978767401499, 0.6944444444444444]
+</code></pre><h3>Complete Code</h3>
+<div class="code-fold"><details><summary>12 import lines</summary><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> torch
 <span class="hljs-keyword">import</span> pyro
 <span class="hljs-keyword">import</span> pyro.distributions <span class="hljs-keyword">as</span> dist
 <span class="hljs-keyword">from</span> pyro.infer <span class="hljs-keyword">import</span> SVI, Trace_ELBO
@@ -556,7 +633,7 @@ OUT_DIM = <span class="hljs-number">1</span>
     data: <span class="hljs-built_in">list</span>[np.ndarray]
     data = train_test_split(x, y, random_state=<span class="hljs-number">0</span>, test_size=<span class="hljs-number">0.3</span>)
     x_train, x_test, y_train, y_test = data
-    x_train, x_test = x_train[:, [<span class="hljs-number">1</span>, <span class="hljs-number">6</span>]], x_test[:, [<span class="hljs-number">1</span>, <span class="hljs-number">6</span>]]
+    x_train, x_test = x_train[:, [<span class="hljs-number">1</span>, <span class="hljs-number">4</span>]], x_test[:, [<span class="hljs-number">1</span>, <span class="hljs-number">4</span>]]
 
     scaler = StandardScaler()
     x_train_scaled = scaler.fit_transform(x_train)
