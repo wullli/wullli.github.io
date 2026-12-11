@@ -921,7 +921,7 @@ a.cite-ref:hover {
 }
 .post-index h2.toc-keywords { margin-top: 2rem; }
 .toc-side .blog-tags { margin-top: 0; gap: 0.4rem; }
-.toc-side .series-all { margin-top: 1rem; }
+.toc-side .series-all { margin-top: 2rem; }
 .toc-side .blog-tag { font-size: 11px; padding: 0 7px 1px; }
 :root[data-toc="collapsed"] .toc-body,
 :root[data-toc="collapsed"] .toc-back { display: none; }

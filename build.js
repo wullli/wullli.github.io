@@ -352,7 +352,8 @@ function renderChapterList(s, { current = null, summaries = false, anchors = fal
 }
 
 // Chapter pages and the one-page view: title, sticky sidebar and content in one grid.
-// The sidebar holds the way back, the series contents and the keywords; on narrow
+// The sidebar holds the way back, the series contents, the keywords and a link to the
+// other view of the series (one page or overview); on narrow
 // screens it sits between title and content. theme.js handles the collapse button.
 const SIDEBAR_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" ' +
   'stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/>' +
@@ -373,8 +374,8 @@ function renderTocLayout(s, { head, heading, links, tags, listOpts }, content) {
     '            <div class="toc-body">',
     '              <h2' + (heading.startsWith('<a') ? ' class="toc-series"' : '') + '>' + heading + '</h2>',
     renderChapterList(s, { ...listOpts, sections: true }),
-    '              <p class="series-all">' + links + '</p>',
     tags.length ? '              <h2 class="toc-keywords">Keywords</h2>\n              ' + renderTags(tags) : '',
+    '              <p class="series-all">' + links + '</p>',
     '            </div>',
     '          </nav>',
     '          <div class="toc-main">',
