@@ -964,9 +964,11 @@ a.cite-ref:hover {
   content: '';
   position: absolute;
   left: 0;
-  top: 0.7em;
-  width: 0.35rem;
-  border-top: 1px solid var(--fg-muted);
+  top: 0.55em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--fg-muted);
 }
 .post-index .toc-sections a,
 .post-index li.current .toc-sections a { color: var(--fg-muted); font-weight: 400; }
