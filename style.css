@@ -872,15 +872,12 @@ a.cite-ref:hover {
 .series-summary { color: var(--fg-muted); font-size: var(--sz-sm); margin-top: 0.15rem; }
 .series-actions { margin-top: 1.8rem; }
 
-.series-box {
-  margin-top: 1.4rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.6rem 1rem;
-  font-size: var(--sz-sm);
-}
-.series-box summary { cursor: pointer; color: var(--fg-muted); }
-.series-box[open] summary { margin-bottom: 0.6rem; }
+.toc-main { grid-area: post; min-width: 0; }
+.toc-main > .post-body:first-child,
+.toc-main > .series-chapter:first-child,
+.toc-main > .series-chapter:first-child .chapter-title { margin-top: 0; }
+.post-index .series-chapters { padding-left: 1.2rem; }
+.post-index .series-chapters li { margin-bottom: 0.6rem; }
 .series-all { margin-top: 0.6rem; }
 
 /* Blog post pages: nav-only header, author card at the end of the post */

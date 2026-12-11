@@ -311,6 +311,24 @@ function renderChapterList(s, { current = null, summaries = false, anchors = fal
   ].join('\n');
 }
 
+// Chapter pages and the one-page view: content with a sticky chapter list beside
+// it (above it on narrow screens), in the same grid as blog.html's post index.
+function renderTocLayout(s, listOpts, content) {
+  return [
+    '        <div class="blog-layout toc-layout">',
+    '          <nav class="post-index" aria-label="Contents">',
+    '            <h2>Contents</h2>',
+    renderChapterList(s, listOpts),
+    listOpts.anchors ? '' :
+      '            <p class="series-all"><a href="' + s.allUrl + '">Read the whole series on one page</a></p>',
+    '          </nav>',
+    '          <div class="toc-main">',
+    content.filter(Boolean).join('\n'),
+    '          </div>',
+    '        </div>'
+  ].filter(Boolean).join('\n');
+}
+
 function renderSeriesActions(s) {
   return '<p class="series-actions"><a href="' + s.chapters[0].url + '">Start reading &rarr;</a>' +
     ' &middot; <a href="' + s.allUrl + '">Read the whole series on one page</a></p>';
@@ -511,21 +529,18 @@ function renderChapterPage(template, s, c) {
       '        <h1>' + esc(c.title) + draftBadge(c) + '</h1>',
       '        ' + renderDate(c.date),
       '        ' + renderTags(c.tags),
-      '        <details class="series-box">',
-      '          <summary>All chapters</summary>',
-      renderChapterList(s, { current: c }),
-      '          <p class="series-all"><a href="' + s.allUrl + '">Read the whole series on one page</a></p>',
-      '        </details>',
-      '        <div class="post-body">',
-      c.html,
-      '        </div>',
-      s.aiStatement,
-      '        <nav class="series-nav" aria-label="Chapter navigation">',
-      navLink(prev, 'prev', '&larr; Previous'),
-      next ? navLink(next, 'next', 'Next &rarr;')
-           : '  <a class="next" href="' + s.url + '"><span class="series-nav-label">End of series</span>' +
-             'Back to overview</a>',
-      '        </nav>'
+      renderTocLayout(s, { current: c }, [
+        '        <div class="post-body">',
+        c.html,
+        '        </div>',
+        s.aiStatement,
+        '        <nav class="series-nav" aria-label="Chapter navigation">',
+        navLink(prev, 'prev', '&larr; Previous'),
+        next ? navLink(next, 'next', 'Next &rarr;')
+             : '  <a class="next" href="' + s.url + '"><span class="series-nav-label">End of series</span>' +
+               'Back to overview</a>',
+        '        </nav>'
+      ])
     ].filter(Boolean).join('\n')
   });
 }
@@ -542,19 +557,18 @@ function renderSeriesAllPage(template, s) {
       '        <h1>' + esc(s.title) + draftBadge(s) + '</h1>',
       '        ' + renderDate(s.date),
       '        ' + renderTags(s.tags),
-      '        <nav class="series-box" aria-label="Contents">',
-      renderChapterList(s, { anchors: true }),
-      '        </nav>',
-      s.chapters.map(c => [
-        '        <section class="series-chapter" id="chapter-' + c.num + '">',
-        '          <h2 class="chapter-title"><span class="chapter-num">Part ' + c.num + '</span>' +
-          esc(c.title) + draftBadge(c) + '</h2>',
-        '          <div class="post-body">',
-        demote(c.html),
-        '          </div>',
-        '        </section>'
-      ].join('\n')).join('\n'),
-      s.aiStatement
+      renderTocLayout(s, { anchors: true }, [
+        s.chapters.map(c => [
+          '        <section class="series-chapter" id="chapter-' + c.num + '">',
+          '          <h2 class="chapter-title"><span class="chapter-num">Part ' + c.num + '</span>' +
+            esc(c.title) + draftBadge(c) + '</h2>',
+          '          <div class="post-body">',
+          demote(c.html),
+          '          </div>',
+          '        </section>'
+        ].join('\n')).join('\n'),
+        s.aiStatement
+      ])
     ].filter(Boolean).join('\n')
   });
 }
