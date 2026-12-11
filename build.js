@@ -261,24 +261,19 @@ function loadSeries(dir) {
   return s;
 }
 
-// Gives each h2 and h3 of a chapter an id and lists them as `sections` for the
-// contents sidebar: h2s with their h3s as `subs` (an h3 before any h2 stands alone)
+// Gives each h2 of a chapter an id and lists them as `sections` for the contents sidebar
 function withSectionIds(c) {
   const sections = [];
-  const ids = new Set();
-  const html = c.html.replace(/<h([23])>([\s\S]*?)<\/h\1>/g, (_, level, inner) => {
+  const html = c.html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, inner) => {
     const title = inner.replace(/<[^>]*>/g, '').trim();
     const base = title.toLowerCase()
       .replace(/&[a-z]+;|&#\d+;/g, '')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '') || 'section';
     let id = base;
-    for (let n = 2; ids.has(id); n++) id = base + '-' + n;
-    ids.add(id);
-    const entry = { id, title, subs: [] };
-    if (level === '3' && sections.length) sections[sections.length - 1].subs.push(entry);
-    else sections.push(entry);
-    return '<h' + level + ' id="' + id + '">' + inner + '</h' + level + '>';
+    for (let n = 2; sections.some(x => x.id === id); n++) id = base + '-' + n;
+    sections.push({ id, title });
+    return '<h2 id="' + id + '">' + inner + '</h2>';
   });
   return { ...c, html, sections };
 }
@@ -344,10 +339,8 @@ function renderChapterList(s, { current = null, summaries = false, anchors = fal
         '    <details class="toc-part"' + (c === current ? ' open' : '') + '>',
         '      <summary>' + chapterLink(c) + '</summary>',
         '      <ul class="toc-sections">',
-        c.sections.map(sec => '        <li><a href="' + sectionHref(c, sec) + '">' + sec.title + '</a>' +
-          (sec.subs.length ? '<ul>' + sec.subs.map(sub =>
-            '<li><a href="' + sectionHref(c, sub) + '">' + sub.title + '</a></li>').join('') + '</ul>' : '') +
-          '</li>').join('\n'),
+        c.sections.map(sec =>
+          '        <li><a href="' + sectionHref(c, sec) + '">' + sec.title + '</a></li>').join('\n'),
         '      </ul>',
         '    </details>'
       ].join('\n') : '    ' + chapterLink(c),
@@ -625,7 +618,7 @@ function renderSeriesAllPage(template, s) {
           '          <h2 class="chapter-title"><span class="chapter-num">Part ' + c.num + '</span>' +
             esc(c.title) + draftBadge(c) + '</h2>',
           '          <div class="post-body">',
-          demote(c.html.replace(/<h([23]) id="/g, '<h$1 id="chapter-' + c.num + '-')),
+          demote(c.html.replace(/<h2 id="/g, '<h2 id="chapter-' + c.num + '-')),
           '          </div>',
           '        </section>'
         ].join('\n')).join('\n'),

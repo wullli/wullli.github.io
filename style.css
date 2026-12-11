@@ -970,12 +970,10 @@ a.cite-ref:hover {
   border-radius: 50%;
   background: var(--fg-muted);
 }
-.post-index .toc-sections ul { margin: 0.5rem 0 0; }
-.post-index .toc-sections li li::before { background: none; border: 1px solid var(--fg-muted); width: 2px; height: 2px; }
 .post-index .toc-sections a,
 .post-index li.current .toc-sections a { color: var(--fg-muted); font-weight: 400; }
 .post-index .toc-sections a:hover { color: var(--accent); }
-.post-body h2[id], .post-body h3[id], .post-body h4[id], .series-chapter { scroll-margin-top: 1.5rem; }
+.post-body h2[id], .series-chapter { scroll-margin-top: 1.5rem; }
 .series-all { margin-top: 0.6rem; }
 
 /* Blog post pages: nav-only header, author card at the end of the post */
