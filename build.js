@@ -21,12 +21,16 @@ const marked = new Marked(markedHighlight({
   }
 }));
 // ```python fold-imports: leading import lines go in a collapsed <details> above
-// the rest; the copy button (code.js) still copies the whole block.
+// the rest. ```python collapsed: the whole block starts closed (combines with
+// fold-imports). The copy button (code.js) still copies the whole block.
 // Registered after markedHighlight, so this walkTokens runs before it.
 const IMPORT_LINE = /^\s*(import\s|from\s+\S+\s+import\s|#|$)/;
 marked.use({
   walkTokens(token) {
-    if (token.type !== 'code' || !/(^|\s)fold-imports(\s|$)/.test(token.lang || '')) return;
+    if (token.type !== 'code') return;
+    const flag = name => new RegExp('(^|\\s)' + name + '(\\s|$)').test(token.lang || '');
+    if (flag('collapsed')) token.collapsedLines = token.text.split('\n').length;
+    if (!flag('fold-imports')) return;
     const lines = token.text.split('\n');
     let n = 0;
     while (n < lines.length && IMPORT_LINE.test(lines[n])) n++;
@@ -40,13 +44,18 @@ marked.use({
   },
   renderer: {
     code(token) {
-      if (!token.foldHtml) return false;
+      if (!token.foldHtml && !token.collapsedLines) return false;
       const cls = 'hljs language-' + token.lang.match(/\S*/)[0];
-      return '<div class="code-fold">' +
-        '<details><summary>' + token.foldCount + ' import lines</summary>' +
-        '<pre><code class="' + cls + '">' + token.foldHtml + '\n</code></pre></details>' +
-        '<pre><code class="' + cls + '">' + token.text.replace(/\n$/, '') + '\n</code></pre>' +
-        '</div>\n';
+      const inner = (token.foldHtml
+        ? '<details><summary>' + token.foldCount + ' import lines</summary>' +
+          '<pre><code class="' + cls + '">' + token.foldHtml + '\n</code></pre></details>'
+        : '') +
+        '<pre><code class="' + cls + '">' + token.text.replace(/\n$/, '') + '\n</code></pre>';
+      return '<div class="code-fold">' + (token.collapsedLines
+        ? '<details class="code-collapse"><summary>Show code (' + token.collapsedLines +
+          (token.collapsedLines === 1 ? ' line' : ' lines') + ')</summary>' +
+          inner + '</details>'
+        : inner) + '</div>\n';
     }
   }
 });
@@ -235,8 +244,8 @@ function loadSeries(dir) {
     .map(f => {
       if (f === 'all.md') throw new Error(base + ': "all" is reserved for the one-page view');
       const slug = f.replace(/\.md$/, '');
-      return { slug, url: POSTS_DIR + '/' + dir + '/' + slug + '.html',
-               ...loadMarkdown(path.join(base, f), series) };
+      return withSectionIds({ slug, url: POSTS_DIR + '/' + dir + '/' + slug + '.html',
+                              ...loadMarkdown(path.join(base, f), series) });
     });
   if (!chapters.length) return null;
   const shown = chapters.filter(c => !c.hidden);
@@ -250,6 +259,23 @@ function loadSeries(dir) {
   // Hidden chapters of a listed series get their pages from a view with every chapter
   s.fullView = hidden || shown.length === chapters.length ? null : withChapters(s, chapters);
   return s;
+}
+
+// Gives each h2 of a chapter an id and lists them as `sections` for the contents sidebar
+function withSectionIds(c) {
+  const sections = [];
+  const html = c.html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, inner) => {
+    const title = inner.replace(/<[^>]*>/g, '').trim();
+    const base = title.toLowerCase()
+      .replace(/&[a-z]+;|&#\d+;/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'section';
+    let id = base;
+    for (let n = 2; sections.some(x => x.id === id); n++) id = base + '-' + n;
+    sections.push({ id, title });
+    return '<h2 id="' + id + '">' + inner + '</h2>';
+  });
+  return { ...c, html, sections };
 }
 
 // Copy of series `s` showing `chapters`, numbered from 1
@@ -296,14 +322,27 @@ function renderDate(iso) {
 }
 
 // Numbered chapter list; `current` is highlighted, `summaries` adds each teaser.
+// `sections` makes each chapter expandable to its h2 sections (`current` starts open).
+// `anchors` links within the one-page view, where section ids carry a chapter prefix.
 // Links are root-relative like everything else (see renderPage).
-function renderChapterList(s, { current = null, summaries = false, anchors = false } = {}) {
+function renderChapterList(s, { current = null, summaries = false, anchors = false, sections = false } = {}) {
+  const chapterLink = c => '<a href="' + (anchors ? '#chapter-' + c.num : c.url) + '"' +
+    (c === current ? ' aria-current="page"' : '') + '>' + esc(c.title) + '</a>' + draftBadge(c);
+  const sectionHref = (c, sec) => anchors ? '#chapter-' + c.num + '-' + sec.id
+                                : (c === current ? '' : c.url) + '#' + sec.id;
   return [
     '<ol class="series-chapters' + (summaries ? ' series-chapters-full' : '') + '">',
     s.chapters.map(c => [
       '  <li' + (c === current ? ' class="current"' : '') + '>',
-      '    <a href="' + (anchors ? '#chapter-' + c.num : c.url) + '"' +
-        (c === current ? ' aria-current="page"' : '') + '>' + esc(c.title) + '</a>' + draftBadge(c),
+      sections && c.sections.length ? [
+        '    <details class="toc-part"' + (c === current ? ' open' : '') + '>',
+        '      <summary>' + chapterLink(c) + '</summary>',
+        '      <ul class="toc-sections">',
+        c.sections.map(sec =>
+          '        <li><a href="' + sectionHref(c, sec) + '">' + sec.title + '</a></li>').join('\n'),
+        '      </ul>',
+        '    </details>'
+      ].join('\n') : '    ' + chapterLink(c),
       summaries && c.summary ? '    <p class="series-summary">' + esc(c.summary) + '</p>' : '',
       '  </li>'
     ].filter(Boolean).join('\n')).join('\n'),
@@ -318,7 +357,7 @@ function renderTocLayout(s, listOpts, content) {
     '        <div class="blog-layout toc-layout">',
     '          <nav class="post-index" aria-label="Contents">',
     '            <h2>Contents</h2>',
-    renderChapterList(s, listOpts),
+    renderChapterList(s, { ...listOpts, sections: true }),
     listOpts.anchors ? '' :
       '            <p class="series-all"><a href="' + s.allUrl + '">Read the whole series on one page</a></p>',
     '          </nav>',
@@ -563,7 +602,7 @@ function renderSeriesAllPage(template, s) {
           '          <h2 class="chapter-title"><span class="chapter-num">Part ' + c.num + '</span>' +
             esc(c.title) + draftBadge(c) + '</h2>',
           '          <div class="post-body">',
-          demote(c.html),
+          demote(c.html.replace(/<h2 id="/g, '<h2 id="chapter-' + c.num + '-')),
           '          </div>',
           '        </section>'
         ].join('\n')).join('\n'),

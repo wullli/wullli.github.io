@@ -878,6 +878,32 @@ a.cite-ref:hover {
 .toc-main > .series-chapter:first-child .chapter-title { margin-top: 0; }
 .post-index .series-chapters { padding-left: 1.2rem; }
 .post-index .series-chapters li { margin-bottom: 0.6rem; }
+.toc-part > summary { list-style: none; cursor: pointer; position: relative; padding-right: 1.1rem; }
+.toc-part > summary::-webkit-details-marker { display: none; }
+.toc-part > summary::after {
+  content: '';
+  position: absolute;
+  right: 0.2rem;
+  top: 0.45em;
+  width: 0.38em;
+  height: 0.38em;
+  border-right: 1.5px solid var(--fg-muted);
+  border-bottom: 1.5px solid var(--fg-muted);
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.toc-part[open] > summary::after { transform: rotate(45deg); }
+.post-index .toc-sections {
+  margin: 0.4rem 0 0.2rem;
+  padding-left: 0.7rem;
+  border-left: 1px solid var(--rule);
+  font-size: var(--sz-xs);
+}
+.post-index .toc-sections li { margin-bottom: 0.3rem; font-weight: 400; }
+.post-index .toc-sections a,
+.post-index li.current .toc-sections a { color: var(--fg-muted); font-weight: 400; }
+.post-index .toc-sections a:hover { color: var(--accent); }
+.post-body h2[id], .series-chapter { scroll-margin-top: 1.5rem; }
 .series-all { margin-top: 0.6rem; }
 
 /* Blog post pages: nav-only header, author card at the end of the post */
@@ -1031,6 +1057,8 @@ a.cite-ref:hover {
 }
 .code-fold summary:hover { color: var(--code-fg); }
 .code-fold details[open] summary { padding-bottom: 0.25rem; }
+.code-collapse:not([open]) > summary { padding-bottom: 0.5rem; }
+.code-fold .code-collapse > pre { padding-bottom: 1rem; }
 .code-copy {
   position: absolute;
   top: 0.4rem;
