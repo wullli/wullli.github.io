@@ -75,7 +75,7 @@ $$
 $$
 
 More intuitively, we search for the best approximation in the space of our possible posteriors according to some measure of difference as 
-visualized in the figure below.
+visualized in the figure below, which I recreated from the NeurIPS 2016 tutorial on variational inference [@blei2016vitutorial].
 
 ![The variational family Q contains every q we can express; VI moves from an initial guess to the member q* closest to the true posterior, 
   which lies outside Q](images/variational_family.svg)

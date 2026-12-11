@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pyro Fundamentals · Probabilistic Programming with Pyro &mdash; Pascal Wullschleger</title>
+  <title>Pyro Through the Example of a BNN · Probabilistic Programming with Pyro &mdash; Pascal Wullschleger</title>
   <meta name="description" content="Implementing the Bayesian neural network from the previous part in Pyro and training it with stochastic variational inference (SVI).">
   <meta name="author" content="Pascal Wullschleger">
   <link rel="canonical" href="https://wullli.github.io/posts/pyro/03-bnn-in-pyro.html">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Pyro Fundamentals · Probabilistic Programming with Pyro">
+  <meta property="og:title" content="Pyro Through the Example of a BNN · Probabilistic Programming with Pyro">
   <meta property="og:description" content="Implementing the Bayesian neural network from the previous part in Pyro and training it with stochastic variational inference (SVI).">
   <meta property="og:url" content="https://wullli.github.io/posts/pyro/03-bnn-in-pyro.html">
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
@@ -27,7 +27,8 @@
   <meta property="article:tag" content="pyro">
   <meta property="article:tag" content="bayesian neural networks">
   <meta property="article:tag" content="variational inference">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Pyro Fundamentals · Probabilistic Programming with Pyro","description":"Implementing the Bayesian neural network from the previous part in Pyro and training it with stochastic variational inference (SVI).","url":"https://wullli.github.io/posts/pyro/03-bnn-in-pyro.html","mainEntityOfPage":"https://wullli.github.io/posts/pyro/03-bnn-in-pyro.html","datePublished":"2026-10-13","dateModified":"2026-10-13","author":{"@type":"Person","name":"Pascal Wullschleger","url":"https://wullli.github.io/"},"keywords":"pyro, bayesian neural networks, variational inference","inLanguage":"en","isPartOf":{"@type":"Blog","name":"Probabilistic Programming with Pyro","url":"https://wullli.github.io/posts/pyro.html"},"position":3}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Pyro Through the Example of a BNN · Probabilistic Programming with Pyro","description":"Implementing the Bayesian neural network from the previous part in Pyro and training it with stochastic variational inference (SVI).","url":"https://wullli.github.io/posts/pyro/03-bnn-in-pyro.html","mainEntityOfPage":"https://wullli.github.io/posts/pyro/03-bnn-in-pyro.html","datePublished":"2026-10-13","dateModified":"2026-10-13","author":{"@type":"Person","name":"Pascal Wullschleger","url":"https://wullli.github.io/"},"keywords":"pyro, bayesian neural networks, variational inference","inLanguage":"en","isPartOf":{"@type":"Blog","name":"Probabilistic Programming with Pyro","url":"https://wullli.github.io/posts/pyro.html"},"position":3}</script>
+  <meta name="robots" content="noindex">
   <link rel="stylesheet" href="../../katex/katex.min.css">
 </head>
 <body>
@@ -62,40 +63,93 @@
   <main>
     <div class="container">
       <article class="post">
-        <p class="post-back"><a href="../../blog.html">&larr; All posts</a></p>
-        <p class="series-kicker"><a href="../../posts/pyro.html">Probabilistic Programming with Pyro</a> &middot; Part 3 of 4</p>
-        <h1>Pyro Fundamentals <span class="draft-badge">Draft</span></h1>
+        <div class="blog-layout toc-layout">
+          <header class="toc-head">
+        <h1>Pyro Through the Example of a BNN <span class="draft-badge">Draft</span></h1>
         <time class="post-date" datetime="2026-10-13">13 October 2026</time>
-        <div class="blog-tags"><span class="blog-tag">pyro</span><span class="blog-tag">bayesian neural networks</span><span class="blog-tag">variational inference</span></div>
-        <details class="series-box">
-          <summary>All chapters</summary>
+          </header>
+          <nav class="post-index toc-side" aria-label="Series">
+            <div class="toc-bar">
+              <a class="toc-back" href="../../blog.html">&larr; All posts</a>
+              <button type="button" class="toc-toggle" aria-expanded="true" aria-label="Hide sidebar" title="Hide sidebar"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M10 2.5v11"/></svg></button>
+            </div>
+            <div class="toc-body">
+              <h2 class="toc-series"><a href="../../posts/pyro.html">Probabilistic Programming with Pyro</a></h2>
 <ol class="series-chapters">
   <li>
-    <a href="../../posts/pyro/01-ppl-basics.html">What is Probabilistic Programming?</a> <span class="draft-badge">Draft</span>
+    <details class="toc-part">
+      <summary><a href="../../posts/pyro/01-ppl-basics.html">What is Probabilistic Programming?</a></summary>
+      <ul class="toc-sections">
+        <li><a href="../../posts/pyro/01-ppl-basics.html#why-a-language-for-probabilities">Why a language for probabilities?</a></li>
+        <li><a href="../../posts/pyro/01-ppl-basics.html#example-are-you-related-to-thomas-bayes">Example: Are you related to Thomas Bayes?</a></li>
+        <li><a href="../../posts/pyro/01-ppl-basics.html#attempt-1-prolog">Attempt 1: Prolog</a></li>
+        <li><a href="../../posts/pyro/01-ppl-basics.html#attempt-2-pyro">Attempt 2: Pyro</a></li>
+        <li><a href="../../posts/pyro/01-ppl-basics.html#checking-against-the-exact-answer">Checking against the exact answer</a></li>
+        <li><a href="../../posts/pyro/01-ppl-basics.html#conclusion">Conclusion</a></li>
+      </ul>
+    </details>
   </li>
   <li>
-    <a href="../../posts/pyro/02-svi.html">Variational Inference</a> <span class="draft-badge">Draft</span>
+    <details class="toc-part">
+      <summary><a href="../../posts/pyro/02-svi.html">Variational Inference</a></summary>
+      <ul class="toc-sections">
+        <li><a href="../../posts/pyro/02-svi.html#integrating-is-sometimes-hard">Integrating is sometimes hard</a></li>
+        <li><a href="../../posts/pyro/02-svi.html#estimating-posteriors">Estimating Posteriors</a></li>
+        <li><a href="../../posts/pyro/02-svi.html#evidence-lower-bound-elbo">Evidence Lower Bound (ELBO)</a></li>
+        <li><a href="../../posts/pyro/02-svi.html#the-mean-field-assumption">The Mean-Field Assumption</a></li>
+        <li><a href="../../posts/pyro/02-svi.html#the-reparameterization-trick">The Reparameterization Trick</a></li>
+        <li><a href="../../posts/pyro/02-svi.html#conclusion">Conclusion</a></li>
+        <li><a href="../../posts/pyro/02-svi.html#references">References</a></li>
+      </ul>
+    </details>
   </li>
   <li class="current">
-    <a href="../../posts/pyro/03-bnn-in-pyro.html" aria-current="page">Pyro Fundamentals</a> <span class="draft-badge">Draft</span>
+    <details class="toc-part" open>
+      <summary><a href="../../posts/pyro/03-bnn-in-pyro.html" aria-current="page">Pyro Through the Example of a BNN</a></summary>
+      <ul class="toc-sections">
+        <li><a href="#the-example-problem">The Example Problem</a></li>
+        <li><a href="#the-network">The Network</a></li>
+        <li><a href="#training-with-svi">Training with SVI</a></li>
+        <li><a href="#does-it-learn">Does It Learn?</a></li>
+        <li><a href="#conclusion">Conclusion</a></li>
+        <li><a href="#references">References</a></li>
+      </ul>
+    </details>
   </li>
   <li>
-    <a href="../../posts/pyro/04-unsupervised-irt.html">Unsupervised Item Response Models with Pyro</a> <span class="draft-badge">Draft</span>
+    <details class="toc-part">
+      <summary><a href="../../posts/pyro/04-unsupervised-irt.html">Unsupervised Item Response Models with Pyro</a></summary>
+      <ul class="toc-sections">
+        <li><a href="../../posts/pyro/04-unsupervised-irt.html#test-theory-versus-annotation">Test Theory versus Annotation</a></li>
+        <li><a href="../../posts/pyro/04-unsupervised-irt.html#the-data">The Data</a></li>
+        <li><a href="../../posts/pyro/04-unsupervised-irt.html#the-model">The Model</a></li>
+        <li><a href="../../posts/pyro/04-unsupervised-irt.html#training-with-svi">Training with SVI</a></li>
+        <li><a href="../../posts/pyro/04-unsupervised-irt.html#inferring-the-true-labels">Inferring the True Labels</a></li>
+        <li><a href="../../posts/pyro/04-unsupervised-irt.html#does-it-work">Does It Work?</a></li>
+        <li><a href="../../posts/pyro/04-unsupervised-irt.html#conclusion">Conclusion</a></li>
+        <li><a href="../../posts/pyro/04-unsupervised-irt.html#references">References</a></li>
+      </ul>
+    </details>
   </li>
 </ol>
-          <p class="series-all"><a href="../../posts/pyro/all.html">Read the whole series on one page</a></p>
-        </details>
+              <h2 class="toc-keywords">Keywords</h2>
+              <div class="blog-tags"><span class="blog-tag">pyro</span><span class="blog-tag">bayesian neural networks</span><span class="blog-tag">variational inference</span></div>
+              <p class="series-all"><a href="../../posts/pyro/all.html">Read the whole series on one page</a></p>
+            </div>
+          </nav>
+          <div class="toc-main">
         <div class="post-body">
-<h2>Overview</h2>
-<p>In this part of the series, we will implement the example BNN from the last part in pyro and test the implementation on the Pima Indians Diabetes Database dataset 
-through openml. The dataset contains 768 instances of 9 attributes for a patient, with the target being a binary indicator whether or not the patient exhibited signs of
-diabetes when the measurements were taken. It therefore represents a binary classification problem. To match the example BNN, we will only consider 2 attributes as input
-for the classifier: Plasma glucose concentration a 2 hours in an oral glucose tolerance test and 2-Hour serum insulin (mu U/ml). </p>
-<h2>Building the BNN</h2>
-<p>Below follows the code for the Bayesian neural network (BNN) model from the previous part in Pyro.</p>
-<p>We start with the imports and some constants. We have 5 neurons in the hidden layer, two inputs and one output. 
+<h2 id="the-example-problem">The Example Problem</h2>
+<p>One of my supervisors told me his PhD supervisor would always tell him &quot;Math is easy until you try to solve an example&quot;. The same holds for ML in my experience. 
+In order to understand the fundamentals of Pyro, we will implement the example BNN from the last part in Pyro and test the implementation on the Pima Indians Diabetes Database <a class="cite-ref" href="#ref-03-bnn-in-pyro-1">[1]</a> 
+through OpenML <a class="cite-ref" href="#ref-03-bnn-in-pyro-2">[2]</a>. The dataset contains 768 patients with eight attributes each and a binary target that indicates whether or not the patient exhibited signs of
+diabetes when the measurements were taken. It therefore represents a binary classification problem. To match the example BNN, we will only consider two attributes as input
+for the classifier: Plasma glucose concentration at 2 hours in an oral glucose tolerance test and 2-hour serum insulin (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi></mrow><annotation encoding="application/x-tex">\mu</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span></span></span></span>U/ml). </p>
+<h2 id="the-network">The Network</h2>
+<p>Below follows the code for the Bayesian neural network (BNN) model from the previous part in Pyro.
+We start with the imports and some constants. We have five neurons in the hidden layer, two inputs and one output. 
 Furthermore, we set the prior for the BNN parameters to a standard normal.</p>
-<div class="code-fold"><details><summary>12 import lines</summary><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> torch
+<div class="code-fold"><details><summary>13 import lines</summary><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> torch
 <span class="hljs-keyword">import</span> pyro
 <span class="hljs-keyword">import</span> pyro.distributions <span class="hljs-keyword">as</span> dist
 <span class="hljs-keyword">from</span> pyro.infer <span class="hljs-keyword">import</span> SVI, Trace_ELBO
@@ -104,6 +158,7 @@ Furthermore, we set the prior for the BNN parameters to a standard normal.</p>
 <span class="hljs-keyword">from</span> sklearn.model_selection <span class="hljs-keyword">import</span> train_test_split
 <span class="hljs-keyword">from</span> sklearn.preprocessing <span class="hljs-keyword">import</span> StandardScaler
 <span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
 <span class="hljs-keyword">from</span> pyro.distributions <span class="hljs-keyword">import</span> constraints
 <span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> f1_score
 <span class="hljs-keyword">from</span> pyro.infer <span class="hljs-keyword">import</span> Predictive
@@ -111,6 +166,7 @@ Furthermore, we set the prior for the BNN parameters to a standard normal.</p>
 PRIOR = dist.Normal(<span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>)
 IN_DIM = <span class="hljs-number">2</span>
 OUT_DIM = <span class="hljs-number">1</span>
+PREDICTIVE_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;bnn_predictive.npz&quot;</span>)
 </code></pre></div>
 <p>Next, we define what happens during a forward pass of the network:</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">forward</span>(<span class="hljs-params">x: torch.Tensor, 
@@ -122,7 +178,11 @@ OUT_DIM = <span class="hljs-number">1</span>
     h = torch.relu(h)
     y = torch.matmul(h, weights_out) + bias_o
     <span class="hljs-keyword">return</span> y
-</code></pre><p>Then we define the generative model. This is where Pyro comes into play for the first time.</p>
+</code></pre><h3>The Generative Model</h3>
+<p>When defining the generative model, Pyro comes into play for the first time.
+The generative model defines our model of the data generation. It contains our assumptions about
+how the data we observe comes to be, i.e. the stochastic process that predicts the target from the
+features.</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">model</span>(<span class="hljs-params">x: torch.Tensor, y: torch.Tensor | <span class="hljs-literal">None</span> = <span class="hljs-literal">None</span></span>):
     weights_hidden = pyro.sample(<span class="hljs-string">&quot;w_h&quot;</span>, PRIOR.expand([IN_DIM, DIM]).to_event(<span class="hljs-number">2</span>))
     weights_out = pyro.sample(<span class="hljs-string">&quot;w_o&quot;</span>, PRIOR.expand([DIM, OUT_DIM]).to_event(<span class="hljs-number">2</span>))
@@ -133,7 +193,7 @@ OUT_DIM = <span class="hljs-number">1</span>
     <span class="hljs-keyword">with</span> pyro.plate(<span class="hljs-string">&quot;data&quot;</span>, x.shape[<span class="hljs-number">0</span>]):
         pyro.deterministic(<span class="hljs-string">&quot;p&quot;</span>, torch.sigmoid(logits))
         <span class="hljs-keyword">return</span> pyro.sample(<span class="hljs-string">&quot;y&quot;</span>, dist.Bernoulli(logits=logits), obs=y)
-</code></pre><p>What initially might be confusing is the <code>pyro.sample</code> here. The <code>expand</code> function here is necessary,
+</code></pre><p>What initially might be confusing is the <code>pyro.sample</code> here. The <code>expand</code> function is necessary,
 since the prior is univariate and would return just one dimension when sampling. However, 
 we want our weights to be a matrix, where each element is drawn independently from this prior.
 The <code>expand</code> just allows us to add batch dimensions for the sampling. The <code>to_event(2)</code> denotes that we
@@ -144,9 +204,9 @@ a Bernoulli distribution with the logits as its parameter. If an observation is 
 are not actually sampled and the <code>pyro.sample(&quot;y&quot;, dist.Bernoulli(logits=logits), obs=y)</code>
 will simply return the observation <code>y</code>. However, in that case, the statement will have the effect of marking this node
 in the underlying Bayesian network Pyro generates as observed and calculating how likely the observation is given
-our current distribution (Bernoulli of the logits). This score is saved in the background and it corresponds to the likelihood of the evidence lower bound (ELBO)
-as previously introduced ($$$$).</p>
-<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>ELBO</mtext><mo>=</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">E</mi><mrow><mi mathvariant="bold">Θ</mi><mo>∼</mo><mi>q</mi></mrow></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">[</mo><mi>log</mi><mo>⁡</mo><mi>p</mi><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo>∣</mo><mi mathvariant="bold">Θ</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">]</mo></mrow><mo stretchy="true">⏟</mo></munder><mtext>reconstruction / data fit</mtext></munder><mo>−</mo><munder><munder><mrow><msub><mi>D</mi><mtext>KL</mtext></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mi>q</mi><mo stretchy="false">(</mo><mi mathvariant="bold">Θ</mi><mo stretchy="false">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false">(</mo><mi mathvariant="bold">Θ</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><mo stretchy="true">⏟</mo></munder><mtext>regularization</mtext></munder></mrow><annotation encoding="application/x-tex">\text{ELBO} = \underbrace{\mathbb{E}_{\boldsymbol{\Theta} \sim q}\big[\log p(\mathbf{x} \mid \boldsymbol{\Theta})\big]}_{\text{reconstruction / data fit}} - \underbrace{D_\text{KL}\big(q(\boldsymbol{\Theta}) \parallel p(\boldsymbol{\Theta})\big)}_{\text{regularization}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">ELBO</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.748em;vertical-align:-1.898em;"></span><span class="minner munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.85em;"><span style="top:-1.277em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">reconstruction / data fit</span></span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="minner munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.85em;"><span class="svg-align" style="top:-2.002em;"><span class="pstrut" style="height:3em;"></span><span class="katex-stretchy" style="height:0.548em;min-width:1.6em;"><span class="brace-left" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="0.548em" viewBox="0 0 400000 548" preserveAspectRatio="xMinYMin slice"><path d="M0 6l6-6h17c12.688 0 19.313.3 20 1 4 4 7.313 8.3 10 13
+our current distribution (Bernoulli of the logits). This score is saved in the background and it corresponds to the log-likelihood term of the evidence lower bound (ELBO)
+as previously introduced:</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>ELBO</mtext><mo>=</mo><munder><munder><mrow><msub><mi mathvariant="double-struck">E</mi><mrow><mi mathvariant="bold">Θ</mi><mo>∼</mo><mi>q</mi></mrow></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">[</mo><mi>log</mi><mo>⁡</mo><mi>p</mi><mo stretchy="false">(</mo><mi mathvariant="bold">y</mi><mo>∣</mo><mi mathvariant="bold">x</mi><mo separator="true">,</mo><mi mathvariant="bold">Θ</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">]</mo></mrow><mo stretchy="true">⏟</mo></munder><mtext>reconstruction / data fit</mtext></munder><mo>−</mo><munder><munder><mrow><msub><mi>D</mi><mtext>KL</mtext></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mi>q</mi><mo stretchy="false">(</mo><mi mathvariant="bold">Θ</mi><mo stretchy="false">)</mo><mo>∥</mo><mi>p</mi><mo stretchy="false">(</mo><mi mathvariant="bold">Θ</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><mo stretchy="true">⏟</mo></munder><mtext>regularisation</mtext></munder></mrow><annotation encoding="application/x-tex">\text{ELBO} = \underbrace{\mathbb{E}_{\boldsymbol{\Theta} \sim q}\big[\log p(\mathbf{y} \mid \mathbf{x}, \boldsymbol{\Theta})\big]}_{\text{reconstruction / data fit}} - \underbrace{D_\text{KL}\big(q(\boldsymbol{\Theta}) \parallel p(\boldsymbol{\Theta})\big)}_{\text{regularisation}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">ELBO</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.748em;vertical-align:-1.898em;"></span><span class="minner munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.85em;"><span style="top:-1.277em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">reconstruction / data fit</span></span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="minner munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.85em;"><span class="svg-align" style="top:-2.002em;"><span class="pstrut" style="height:3em;"></span><span class="katex-stretchy" style="height:0.548em;min-width:1.6em;"><span class="brace-left" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="0.548em" viewBox="0 0 400000 548" preserveAspectRatio="xMinYMin slice"><path d="M0 6l6-6h17c12.688 0 19.313.3 20 1 4 4 7.313 8.3 10 13
  35.313 51.3 80.813 93.8 136.5 127.5 55.688 33.7 117.188 55.8 184.5 66.5.688
  0 2 .3 4 1 18.688 2.7 76 4.3 172 5h399450v120H429l-6-1c-124.688-8-235-61.7
 -331-161C60.687 138.7 32.312 99.3 7 54L0 41V6z"/></svg></span><span class="brace-center" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="0.548em" viewBox="0 0 400000 548" preserveAspectRatio="xMidYMin slice"><path d="M199572 214
@@ -155,7 +215,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
  11.7-311.7 78.3-403 201-6 8-9.7 12-11 12-.7.7-6.7 1-18 1s-17.3-.3-18-1c-1.3 0
 -5-4-11-12-44.7-59.3-101.3-106.3-170-141s-145.3-54.3-229-60H0V214z"/></svg></span><span class="brace-right" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="0.548em" viewBox="0 0 400000 548" preserveAspectRatio="xMaxYMin slice"><path d="M399994 0l6 6v35l-6 11c-56 104-135.3 181.3-238 232-57.3
  28.7-117 45-179 50H-300V214h399897c43.3-7 81-15 113-26 100.7-33 179.7-91 237
--174 2.7-5 6-9 10-13 .7-1 7.3-1 20-1h17z"/></svg></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathbb">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3303em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathbf mtight">Θ</span></span></span><span class="mrel mtight">∼</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord"><span class="delimsizing size1">[</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathbf">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord"><span class="mord mathbf">Θ</span></span></span><span class="mclose">)</span><span class="mord"><span class="delimsizing size1">]</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.998em;"><span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.898em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.6702em;vertical-align:-1.8202em;"></span><span class="minner munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.85em;"><span style="top:-1.3159em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">regularization</span></span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="minner munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.85em;"><span class="svg-align" style="top:-2.002em;"><span class="pstrut" style="height:3em;"></span><span class="katex-stretchy" style="height:0.548em;min-width:1.6em;"><span class="brace-left" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="0.548em" viewBox="0 0 400000 548" preserveAspectRatio="xMinYMin slice"><path d="M0 6l6-6h17c12.688 0 19.313.3 20 1 4 4 7.313 8.3 10 13
+-174 2.7-5 6-9 10-13 .7-1 7.3-1 20-1h17z"/></svg></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathbb">E</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3303em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathbf mtight">Θ</span></span></span><span class="mrel mtight">∼</span><span class="mord mathnormal mtight" style="margin-right:0.0359em;">q</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord"><span class="delimsizing size1">[</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathbf" style="margin-right:0.016em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathbf">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord"><span class="mord mathbf">Θ</span></span></span><span class="mclose">)</span><span class="mord"><span class="delimsizing size1">]</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.998em;"><span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.898em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.6702em;vertical-align:-1.8202em;"></span><span class="minner munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.85em;"><span style="top:-1.3159em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">regularisation</span></span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="minner munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.85em;"><span class="svg-align" style="top:-2.002em;"><span class="pstrut" style="height:3em;"></span><span class="katex-stretchy" style="height:0.548em;min-width:1.6em;"><span class="brace-left" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="0.548em" viewBox="0 0 400000 548" preserveAspectRatio="xMinYMin slice"><path d="M0 6l6-6h17c12.688 0 19.313.3 20 1 4 4 7.313 8.3 10 13
  35.313 51.3 80.813 93.8 136.5 127.5 55.688 33.7 117.188 55.8 184.5 66.5.688
  0 2 .3 4 1 18.688 2.7 76 4.3 172 5h399450v120H429l-6-1c-124.688-8-235-61.7
 -331-161C60.687 138.7 32.312 99.3 7 54L0 41V6z"/></svg></span><span class="brace-center" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="0.548em" viewBox="0 0 400000 548" preserveAspectRatio="xMidYMin slice"><path d="M199572 214
@@ -165,6 +225,11 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 -5-4-11-12-44.7-59.3-101.3-106.3-170-141s-145.3-54.3-229-60H0V214z"/></svg></span><span class="brace-right" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="0.548em" viewBox="0 0 400000 548" preserveAspectRatio="xMaxYMin slice"><path d="M399994 0l6 6v35l-6 11c-56 104-135.3 181.3-238 232-57.3
  28.7-117 45-179 50H-300V214h399897c43.3-7 81-15 113-26 100.7-33 179.7-91 237
 -174 2.7-5 6-9 10-13 .7-1 7.3-1 20-1h17z"/></svg></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">D</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">KL</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="delimsizing size1">(</span></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mopen">(</span><span class="mord"><span class="mord"><span class="mord mathbf">Θ</span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∥</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord"><span class="mord"><span class="mord mathbf">Θ</span></span></span><span class="mclose">)</span><span class="mord"><span class="delimsizing size1">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.998em;"><span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.8202em;"><span></span></span></span></span></span></span></span></span></span>
+<p>In contrast to the previous part, the likelihood is now <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi mathvariant="bold">y</mi><mo>∣</mo><mi mathvariant="bold">x</mi><mo separator="true">,</mo><mi mathvariant="bold">Θ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{y} \mid \mathbf{x}, \boldsymbol{\Theta})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathbf" style="margin-right:0.016em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathbf">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord"><span class="mord mathbf">Θ</span></span></span><span class="mclose">)</span></span></span></span> instead of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo>∣</mo><mi mathvariant="bold">Θ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(\mathbf{x} \mid \boldsymbol{\Theta})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathbf">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord"><span class="mord mathbf">Θ</span></span></span><span class="mclose">)</span></span></span></span>.
+This is because our model is supervised: it does not model the features <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">x</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4444em;"></span><span class="mord mathbf">x</span></span></span></span>, it only predicts the targets <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">y</mi></mrow><annotation encoding="application/x-tex">\mathbf{y}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathbf" style="margin-right:0.016em;">y</span></span></span></span> given the features.</p>
+<h3>The Variational Distribution</h3>
+<p>The variational distribution defines how our approximate posterior <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> is parameterised, i.e. what an optimiser can change to get closer to the true posterior during training.
+With <code>pyro.param</code> we can tell Pyro which values of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> are parameters that can be changed and we also tell it how to initialise the parameters. </p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">guide</span>(<span class="hljs-params">x: torch.Tensor, y: torch.Tensor | <span class="hljs-literal">None</span> = <span class="hljs-literal">None</span></span>):
     weights_hidden_loc = pyro.param(<span class="hljs-string">&quot;w_h_loc&quot;</span>, torch.randn(IN_DIM, DIM))
     weights_hidden_scale = pyro.param(<span class="hljs-string">&quot;w_h_scale&quot;</span>, torch.full((IN_DIM, DIM), <span class="hljs-number">0.1</span>), constraint=constraints.positive)
@@ -182,9 +247,12 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
     pyro.sample(<span class="hljs-string">&quot;w_o&quot;</span>, dist.Normal(weights_out_loc, weights_out_scale).to_event(<span class="hljs-number">2</span>))
     pyro.sample(<span class="hljs-string">&quot;b_h&quot;</span>, dist.Normal(bias_h_loc, bias_h_scale).to_event(<span class="hljs-number">1</span>))
     pyro.sample(<span class="hljs-string">&quot;b_o&quot;</span>, dist.Normal(bias_o_loc, bias_o_scale).to_event(<span class="hljs-number">1</span>))
-</code></pre><p><img src="../../images/bnn_q_sample_diabetes.svg" alt="Left: the learned q for the diabetes BNN, with glucose and pedigree as inputs. Right: one sample from q, which is an ordinary network"></p>
+</code></pre><p>In contrast to a standard neural network, where each weight is a parameter, we instead have a distribution for each weight, thus <code>loc</code> parameters define the mean and <code>scale</code> parameters
+define the standard deviation of the distributions of the weights and biases. The <code>to_event(.)</code> tells Pyro which dimensions are part of the event and which are batch dimensions. Since our
+weights are a matrix, and biases are a vector, this is 2 dimensions for weights and 1 for biases. The figure below illustrates what happens when we sample from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>. </p>
+<p><img src="../../images/bnn_q_sample_diabetes.svg" alt="Left: the learned q for the diabetes BNN, with glucose and insulin as inputs. Right: one sample from q, which is an ordinary network"></p>
 <p>Each sample from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> gives a slightly different network and therefore a slightly different prediction. The spread of these predictions is the uncertainty of our model.</p>
-<h2>Fitting the Model</h2>
+<h2 id="training-with-svi">Training with SVI</h2>
 <p>Defining how to fit the model is quite simple in Pyro:</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">fit</span>(<span class="hljs-params">x_train, y_train</span>):
     x_train_tensor = torch.as_tensor(x_train).<span class="hljs-built_in">float</span>()
@@ -197,10 +265,41 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 
         <span class="hljs-keyword">if</span> step % <span class="hljs-number">1000</span> == <span class="hljs-number">0</span>:
             <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Loss in step <span class="hljs-subst">{step}</span>: <span class="hljs-subst">{loss}</span>&quot;</span>)
-</code></pre><p>This converts the features and labels into tensors, creates an SVI optimizer that uses Adam for gradient descent and a <code>Trace_ELBO</code> loss. The <em>trace</em> here refers to the fact that Pyro needs to track what actual instances were sampled for random Variables and what parameter values were used to calculate the ELBO. In the background the fit and producing a <em>Trace</em> graph object for each execution of the model, containing the traced properties. Using the trace, the likelihood in the elbo can be calculated using ... .</p>
-<h2>Evaluation</h2>
-<p>First we define our main function. Initially we set a seed for reproducibility, fetch the data from openml and split it into a 70% train and 30% test split before <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span></span></span>-normalisation. We convert the binary target into an integer where 1 indicates a positive diagnosis and 0 a negative.
-To test if our model actually trains, we first run the same model with random parameters through the evaluation and calculate the F1 and CI. Later we fit the model and run the evaluation again.</p>
+</code></pre><p>This converts the features and labels into tensors, sets up SVI with the Adam optimiser for gradient descent and a <code>Trace_ELBO</code> loss. </p>
+<p><strong>One SVI-step in Pyro roughly translates to the following:</strong></p>
+<ol>
+<li>Call the guide and sample an instance of the network using our current parameters (weight and bias distributions). The observed data is not used in the guide.</li>
+<li>Call the model with the observed data and calculate the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mtext>ELBO</mtext></mrow><annotation encoding="application/x-tex">-\text{ELBO}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord text"><span class="mord">ELBO</span></span></span></span></span> (to turn maximisation into minimisation), scoring the sampled network under the priors and data.
+The sample calls in the model do not sample new weights and biases from the prior. Pyro replaces them with the guide&#39;s samples of the same name and only scores them under the prior.</li>
+<li>Calculate the gradient with respect to our parameters using the <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mtext>ELBO</mtext></mrow><annotation encoding="application/x-tex">-\text{ELBO}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord text"><span class="mord">ELBO</span></span></span></span></span>.</li>
+<li>Step on the parameters using a learning rate and the gradients.</li>
+</ol>
+<p>In step 2, Pyro estimates the ELBO from above with a single sample <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">Θ</mi><mo>∼</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">\boldsymbol{\Theta} \sim q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6861em;"></span><span class="mord"><span class="mord"><span class="mord mathbf">Θ</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>:</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>ELBO</mtext><mo>≈</mo><munder><munder><mrow><mi>log</mi><mo>⁡</mo><mi>p</mi><mo stretchy="false">(</mo><mi mathvariant="bold">y</mi><mo>∣</mo><mi mathvariant="bold">x</mi><mo separator="true">,</mo><mi mathvariant="bold">Θ</mi><mo stretchy="false">)</mo></mrow><mo stretchy="true">⏟</mo></munder><mtext>reconstruction / data fit</mtext></munder><mo>+</mo><munder><munder><mrow><mi>log</mi><mo>⁡</mo><mi>p</mi><mo stretchy="false">(</mo><mi mathvariant="bold">Θ</mi><mo stretchy="false">)</mo><mo>−</mo><mi>log</mi><mo>⁡</mo><mi>q</mi><mo stretchy="false">(</mo><mi mathvariant="bold">Θ</mi><mo stretchy="false">)</mo></mrow><mo stretchy="true">⏟</mo></munder><mtext>negative regularisation</mtext></munder></mrow><annotation encoding="application/x-tex">\text{ELBO} \approx \underbrace{\log p(\mathbf{y} \mid \mathbf{x}, \boldsymbol{\Theta})}_{\text{reconstruction / data fit}} + \underbrace{\log p(\boldsymbol{\Theta}) - \log q(\boldsymbol{\Theta})}_{\text{negative regularisation}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">ELBO</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.548em;vertical-align:-1.798em;"></span><span class="minner munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.75em;"><span style="top:-1.377em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">reconstruction / data fit</span></span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="minner munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.75em;"><span class="svg-align" style="top:-2.102em;"><span class="pstrut" style="height:3em;"></span><span class="katex-stretchy" style="height:0.548em;min-width:1.6em;"><span class="brace-left" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="0.548em" viewBox="0 0 400000 548" preserveAspectRatio="xMinYMin slice"><path d="M0 6l6-6h17c12.688 0 19.313.3 20 1 4 4 7.313 8.3 10 13
+ 35.313 51.3 80.813 93.8 136.5 127.5 55.688 33.7 117.188 55.8 184.5 66.5.688
+ 0 2 .3 4 1 18.688 2.7 76 4.3 172 5h399450v120H429l-6-1c-124.688-8-235-61.7
+-331-161C60.687 138.7 32.312 99.3 7 54L0 41V6z"/></svg></span><span class="brace-center" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="0.548em" viewBox="0 0 400000 548" preserveAspectRatio="xMidYMin slice"><path d="M199572 214
+c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
+ 53.3-86.7 123.7-153 211-199 66.7-36 137.3-56.3 212-62h199568v120H200432c-178.3
+ 11.7-311.7 78.3-403 201-6 8-9.7 12-11 12-.7.7-6.7 1-18 1s-17.3-.3-18-1c-1.3 0
+-5-4-11-12-44.7-59.3-101.3-106.3-170-141s-145.3-54.3-229-60H0V214z"/></svg></span><span class="brace-right" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="0.548em" viewBox="0 0 400000 548" preserveAspectRatio="xMaxYMin slice"><path d="M399994 0l6 6v35l-6 11c-56 104-135.3 181.3-238 232-57.3
+ 28.7-117 45-179 50H-300V214h399897c43.3-7 81-15 113-26 100.7-33 179.7-91 237
+-174 2.7-5 6-9 10-13 .7-1 7.3-1 20-1h17z"/></svg></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord mathbf" style="margin-right:0.016em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathbf">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord"><span class="mord mathbf">Θ</span></span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.898em;"><span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.798em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.4702em;vertical-align:-1.7202em;"></span><span class="minner munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.75em;"><span style="top:-1.4159em;"><span class="pstrut" style="height:3em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">negative regularisation</span></span></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="minner munder"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.75em;"><span class="svg-align" style="top:-2.102em;"><span class="pstrut" style="height:3em;"></span><span class="katex-stretchy" style="height:0.548em;min-width:1.6em;"><span class="brace-left" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="0.548em" viewBox="0 0 400000 548" preserveAspectRatio="xMinYMin slice"><path d="M0 6l6-6h17c12.688 0 19.313.3 20 1 4 4 7.313 8.3 10 13
+ 35.313 51.3 80.813 93.8 136.5 127.5 55.688 33.7 117.188 55.8 184.5 66.5.688
+ 0 2 .3 4 1 18.688 2.7 76 4.3 172 5h399450v120H429l-6-1c-124.688-8-235-61.7
+-331-161C60.687 138.7 32.312 99.3 7 54L0 41V6z"/></svg></span><span class="brace-center" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="0.548em" viewBox="0 0 400000 548" preserveAspectRatio="xMidYMin slice"><path d="M199572 214
+c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
+ 53.3-86.7 123.7-153 211-199 66.7-36 137.3-56.3 212-62h199568v120H200432c-178.3
+ 11.7-311.7 78.3-403 201-6 8-9.7 12-11 12-.7.7-6.7 1-18 1s-17.3-.3-18-1c-1.3 0
+-5-4-11-12-44.7-59.3-101.3-106.3-170-141s-145.3-54.3-229-60H0V214z"/></svg></span><span class="brace-right" style="height:0.548em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="0.548em" viewBox="0 0 400000 548" preserveAspectRatio="xMaxYMin slice"><path d="M399994 0l6 6v35l-6 11c-56 104-135.3 181.3-238 232-57.3
+ 28.7-117 45-179 50H-300V214h399897c43.3-7 81-15 113-26 100.7-33 179.7-91 237
+-174 2.7-5 6-9 10-13 .7-1 7.3-1 20-1h17z"/></svg></span></span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord"><span class="mord"><span class="mord mathbf">Θ</span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mopen">(</span><span class="mord"><span class="mord"><span class="mord mathbf">Θ</span></span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.898em;"><span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.7202em;"><span></span></span></span></span></span></span></span></span></span>
+<p>The first term is the log-likelihood of the targets <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">y</mi></mrow><annotation encoding="application/x-tex">\mathbf{y}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6389em;vertical-align:-0.1944em;"></span><span class="mord mathbf" style="margin-right:0.016em;">y</span></span></span></span> given the features <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">x</mi></mrow><annotation encoding="application/x-tex">\mathbf{x}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4444em;"></span><span class="mord mathbf">x</span></span></span></span> (both observed) and our single sample from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>, which estimates the expected log-likelihood. We can simply plug in the values we sampled from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>
+to get an instance of the neural network, forward pass it and sum the log of the probability it gives the true target over all data points. This is our estimate of the data fit. For the second term we can evaluate the prior log-densities at
+our sample and we can also evaluate the log-density of our sample under <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> with its current parameters. The difference <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>log</mi><mo>⁡</mo><mi>p</mi><mo stretchy="false">(</mo><mi mathvariant="bold">Θ</mi><mo stretchy="false">)</mo><mo>−</mo><mi>log</mi><mo>⁡</mo><mi>q</mi><mo stretchy="false">(</mo><mi mathvariant="bold">Θ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\log p(\boldsymbol{\Theta}) - \log q(\boldsymbol{\Theta})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord"><span class="mord"><span class="mord mathbf">Θ</span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mopen">(</span><span class="mord"><span class="mord"><span class="mord mathbf">Θ</span></span></span><span class="mclose">)</span></span></span></span> gives us an estimate of the regularisation term.</p>
+<h2 id="does-it-learn">Does It Learn?</h2>
+<p>First we define our main function. Initially we set a seed for reproducibility, fetch the data from OpenML and split it into a 70% train and 30% test split before <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi></mrow><annotation encoding="application/x-tex">z</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span></span></span>-normalisation. We convert the binary target into an integer where 1 indicates a positive diagnosis and 0 a negative.
+To test if our model actually trains, we first run the same model with random parameters through the evaluation and calculate the F1 and its 95% interval. Later we fit the model and run the evaluation again.</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():
     pyro.set_rng_seed(<span class="hljs-number">0</span>)
     x, y = fetch_openml(<span class="hljs-string">&quot;diabetes&quot;</span>, version=<span class="hljs-number">1</span>, return_X_y=<span class="hljs-literal">True</span>, as_frame=<span class="hljs-literal">False</span>)
@@ -218,17 +317,21 @@ To test if our model actually trains, we first run the same model with random pa
     y_test = (y_test == <span class="hljs-string">&quot;tested_positive&quot;</span>).astype(<span class="hljs-built_in">int</span>)
 
     pyro.clear_param_store()
-    guide(torch.as_tensor(x_train_scaled).<span class="hljs-built_in">float</span>())  <span class="hljs-comment"># creates w_h_loc, w_h_scale, w_o_</span>
+    guide(torch.as_tensor(x_train_scaled).<span class="hljs-built_in">float</span>())  <span class="hljs-comment"># initializes the variational parameters in the param store</span>
 
-    f1, ci = evaluate(x_test_scaled, y_test)
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score before: <span class="hljs-subst">{f1}</span>, CI: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
+    f1, ci, scores_before, p_before = evaluate(x_test_scaled, y_test)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score before: <span class="hljs-subst">{f1}</span>, 95% interval: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
 
     fit(x_train_scaled, y_train)
 
-    f1, ci = evaluate(x_test_scaled, y_test)
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score after: <span class="hljs-subst">{f1}</span>, CI: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
-</code></pre><p>The evaluation function takes the test data, converts it into tensors and takes 500 samples from the posterior distribution to estimate the performance of our model. We can get the confidence intervals for our predictions by simply looking up the percentiles on the 500 samples. For the point estimate we use the mean over the 500 samples.</p>
-<h3></h3>
+    f1, ci, scores_after, p_after = evaluate(x_test_scaled, y_test)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score after: <span class="hljs-subst">{f1}</span>, 95% interval: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
+
+    p_superior = (scores_after[:, <span class="hljs-literal">None</span>] &gt; scores_before[<span class="hljs-literal">None</span>, :]).mean()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;P(after &gt; before): <span class="hljs-subst">{p_superior}</span>&quot;</span>)
+
+    np.savez(PREDICTIVE_PATH, p_before=p_before, p_after=p_after, y_test=y_test)
+</code></pre><p>The evaluation function takes the test data, converts it into tensors and takes 500 samples from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> to estimate the performance of our model. We can get a 95% interval for the F1 score by simply looking up the 2.5th and 97.5th percentiles of the scores of the 500 samples. For the point estimate we average the predicted probabilities of the 500 samples and score this mean prediction. The function also returns the score of each sample and the samples themselves, which we use below.</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">x_test, y_test</span>):
     x_test_tensor = torch.as_tensor(x_test).<span class="hljs-built_in">float</span>()
     y_test_tensor = torch.as_tensor(y_test).<span class="hljs-built_in">float</span>().detach().numpy()
@@ -242,11 +345,15 @@ To test if our model actually trains, we first run the same model with random pa
     ci_upper = np.percentile(y_pred_scores, <span class="hljs-number">97.5</span>)
 
     mean_score = score(predictive[<span class="hljs-string">&quot;p&quot;</span>].mean(dim=<span class="hljs-number">0</span>), y_test_tensor)
-    <span class="hljs-keyword">return</span> mean_score, (ci_lower, ci_upper) 
-</code></pre><pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">score</span>(<span class="hljs-params">y_pred_p: torch.Tensor, y_test_tensor</span>):
+    <span class="hljs-keyword">return</span> mean_score, (ci_lower, ci_upper), y_pred_scores, predictive[<span class="hljs-string">&quot;p&quot;</span>].numpy()
+</code></pre><h3>Scoring the Samples</h3>
+<p>For scoring, we simply use the sklearn F1 score implementation with a macro average. This means we average over classes, not samples, such that
+predicting the presence or absence of diabetes has equal weight, although one might be more common than the other.</p>
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">score</span>(<span class="hljs-params">y_pred_p: torch.Tensor, y_test_tensor</span>):
     y_pred = y_pred_p &gt; <span class="hljs-number">0.5</span>
     <span class="hljs-keyword">return</span> f1_score(y_test_tensor, y_pred.detach().numpy(), average=<span class="hljs-string">&#x27;macro&#x27;</span>)
-</code></pre><pre><code class="hljs">F1 score before: 0.4713631865413162, CI: [0.40463917525773196, 0.6500277140928833]
+</code></pre><p>Running the complete example should look something like this:</p>
+<pre><code class="hljs">F1 score before: 0.4713631865413162, 95% interval: [0.40463917525773196, 0.6500277140928833]
 Loss in step 0: 383.72550159692764
 Loss in step 1000: 326.34576147794724
 Loss in step 2000: 318.8103500008583
@@ -257,9 +364,29 @@ Loss in step 6000: 304.6851567029953
 Loss in step 7000: 310.8294025659561
 Loss in step 8000: 308.0360019207001
 Loss in step 9000: 307.19950807094574
-F1 score after: 0.6944444444444444, CI: [0.6124978767401499, 0.6944444444444444]
-</code></pre><h2>Complete Code</h2>
-<div class="code-fold"><details><summary>12 import lines</summary><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> torch
+F1 score after: 0.6944444444444444, 95% interval: [0.6124978767401499, 0.6944444444444444]
+P(after &gt; before): 0.982516
+</code></pre><p>As we can guess from the numbers, the model learns something, but the performance is not great, which is to be expected 
+when only using two features. The 95% intervals of the untrained and the trained model overlap, so the intervals alone do not tell us 
+how clearly training improved the model. However, we can answer this question directly with the samples: 
+if we draw one network from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> before training and one after training, how often does the trained network score higher? 
+For this, the main function compares every pair of the 500 samples before and the 500 samples after training:</p>
+<pre><code class="hljs language-python">p_superior = (scores_after[:, <span class="hljs-literal">None</span>] &gt; scores_before[<span class="hljs-literal">None</span>, :]).mean()
+</code></pre><p>The <code>None</code> adds an axis to the array, so (500,) becomes (500, 1) for the scores after training and (1, 500) for the scores before training.
+Comparing them, NumPy broadcasts both to (500, 500) giving <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><mo>×</mo><mn>500</mn></mrow><annotation encoding="application/x-tex">500 \times 500</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">500</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">500</span></span></span></span> comparisons. This results in <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mtext>F1</mtext><mtext>after</mtext></msub><mo>&gt;</mo><msub><mtext>F1</mtext><mtext>before</mtext></msub><mo stretchy="false">)</mo><mo>≈</mo><mn>0.98</mn></mrow><annotation encoding="application/x-tex">P(\text{F1}_\text{after} &gt; \text{F1}_\text{before}) \approx 0.98</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord"><span class="mord text"><span class="mord">F1</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">after</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord text"><span class="mord">F1</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord text mtight"><span class="mord mtight">before</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.98</span></span></span></span>. In 98% of the before and after network pairs, 
+the trained network is better. A value of 0.5 would mean that training made no difference, and a value of 1 that every trained network beats every untrained network.</p>
+<h3>Comparing Posterior Samples</h3>
+<p>An intuitive way to see this is by plotting the macro F1 scores of the networks sampled from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> before and after training.
+In the plot we can clearly see that the distributions are different.</p>
+<p><img src="../../images/bnn_f1_before_after.svg" alt="Macro F1 of the 500 samples from q before and after training. The dashed lines show the 95% intervals."></p>
+<p>To get an understanding of what decision boundaries our model learns, we can plot them (left), since our features are only two-dimensional. Thin lines indicate the decision boundaries of networks sampled from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>. The
+thick line indicates the decision boundary of the mean prediction. This way we can visually see the uncertainty of the boundary. Looking at the plot on the right, we can see that the uncertainty of our model increases for regions not covered by our data.</p>
+<p><img src="../../images/bnn_uncertainty_grid.svg" alt="Left: mean of p over the glucose and insulin grid, with the decision boundary of the mean (thick) and of 40 samples from q (thin). Right: standard deviation of p over the samples from q."></p>
+<h2 id="conclusion">Conclusion</h2>
+<p>We looked at Pyro fundamentals using the example of a BNN on the Diabetes dataset and saw that the Bayesian version of a neural network allows us to easily express the uncertainty of our model by sampling from the approximate posterior <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>.
+However, doing so requires more forward passes than point estimates which can become expensive. Additionally, we need more parameters to express an approximate posterior than a point estimate NN, since we need a mean and standard deviation for each weight and bias.</p>
+<h3>Complete Code</h3>
+<div class="code-fold"><details class="code-collapse"><summary>Show code (144 lines)</summary><details><summary>13 import lines</summary><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> torch
 <span class="hljs-keyword">import</span> pyro
 <span class="hljs-keyword">import</span> pyro.distributions <span class="hljs-keyword">as</span> dist
 <span class="hljs-keyword">from</span> pyro.infer <span class="hljs-keyword">import</span> SVI, Trace_ELBO
@@ -268,6 +395,7 @@ F1 score after: 0.6944444444444444, CI: [0.6124978767401499, 0.6944444444444444]
 <span class="hljs-keyword">from</span> sklearn.model_selection <span class="hljs-keyword">import</span> train_test_split
 <span class="hljs-keyword">from</span> sklearn.preprocessing <span class="hljs-keyword">import</span> StandardScaler
 <span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
 <span class="hljs-keyword">from</span> pyro.distributions <span class="hljs-keyword">import</span> constraints
 <span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> f1_score
 <span class="hljs-keyword">from</span> pyro.infer <span class="hljs-keyword">import</span> Predictive
@@ -275,6 +403,7 @@ F1 score after: 0.6944444444444444, CI: [0.6124978767401499, 0.6944444444444444]
 PRIOR = dist.Normal(<span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>)
 IN_DIM = <span class="hljs-number">2</span>
 OUT_DIM = <span class="hljs-number">1</span>
+PREDICTIVE_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;bnn_predictive.npz&quot;</span>)
 
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">forward</span>(<span class="hljs-params">x: torch.Tensor, 
             weights_hidden: torch.Tensor, 
@@ -349,7 +478,18 @@ OUT_DIM = <span class="hljs-number">1</span>
     ci_upper = np.percentile(y_pred_scores, <span class="hljs-number">97.5</span>)
 
     mean_score = score(predictive[<span class="hljs-string">&quot;p&quot;</span>].mean(dim=<span class="hljs-number">0</span>), y_test_tensor)
-    <span class="hljs-keyword">return</span> mean_score, (ci_lower, ci_upper) 
+    <span class="hljs-keyword">return</span> mean_score, (ci_lower, ci_upper), y_pred_scores, predictive[<span class="hljs-string">&quot;p&quot;</span>].numpy()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">predict_grid</span>(<span class="hljs-params">scaler, x, resolution=<span class="hljs-number">80</span>, num_boundaries=<span class="hljs-number">40</span></span>):
+    glucose = np.linspace(x[:, <span class="hljs-number">0</span>].<span class="hljs-built_in">min</span>(), x[:, <span class="hljs-number">0</span>].<span class="hljs-built_in">max</span>(), resolution)
+    insulin = np.linspace(x[:, <span class="hljs-number">1</span>].<span class="hljs-built_in">min</span>(), x[:, <span class="hljs-number">1</span>].<span class="hljs-built_in">max</span>(), resolution)
+    glucose_grid, insulin_grid = np.meshgrid(glucose, insulin)
+    grid = scaler.transform(np.column_stack([glucose_grid.ravel(), insulin_grid.ravel()]))
+
+    predictive = Predictive(model, guide=guide, num_samples=<span class="hljs-number">500</span>)(torch.as_tensor(grid).<span class="hljs-built_in">float</span>(), <span class="hljs-literal">None</span>)
+    p = predictive[<span class="hljs-string">&quot;p&quot;</span>].numpy().reshape(-<span class="hljs-number">1</span>, resolution, resolution)
+    <span class="hljs-keyword">return</span> glucose, insulin, p.mean(axis=<span class="hljs-number">0</span>), p.std(axis=<span class="hljs-number">0</span>), p[:num_boundaries]
 
 
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():
@@ -369,20 +509,36 @@ OUT_DIM = <span class="hljs-number">1</span>
     y_test = (y_test == <span class="hljs-string">&quot;tested_positive&quot;</span>).astype(<span class="hljs-built_in">int</span>)
 
     pyro.clear_param_store()
-    guide(torch.as_tensor(x_train_scaled).<span class="hljs-built_in">float</span>())  <span class="hljs-comment"># creates w_h_loc, w_h_scale, w_o_</span>
+    guide(torch.as_tensor(x_train_scaled).<span class="hljs-built_in">float</span>())  <span class="hljs-comment"># initializes the variational parameters in the param store</span>
 
-    f1, ci = evaluate(x_test_scaled, y_test)
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score before: <span class="hljs-subst">{f1}</span>, CI: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
+    f1, ci, scores_before, p_before = evaluate(x_test_scaled, y_test)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score before: <span class="hljs-subst">{f1}</span>, 95% interval: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
 
     fit(x_train_scaled, y_train)
 
-    f1, ci = evaluate(x_test_scaled, y_test)
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score after: <span class="hljs-subst">{f1}</span>, CI: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
+    f1, ci, scores_after, p_after = evaluate(x_test_scaled, y_test)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score after: <span class="hljs-subst">{f1}</span>, 95% interval: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
+
+    p_superior = (scores_after[:, <span class="hljs-literal">None</span>] &gt; scores_before[<span class="hljs-literal">None</span>, :]).mean()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;P(after &gt; before): <span class="hljs-subst">{p_superior}</span>&quot;</span>)
+
+    glucose, insulin, p_mean, p_std, p_samples = predict_grid(scaler, np.vstack([x_train, x_test]))
+    np.savez(PREDICTIVE_PATH, p_before=p_before, p_after=p_after, y_test=y_test, x_test=x_test,
+             glucose=glucose, insulin=insulin, p_mean=p_mean, p_std=p_std, p_samples=p_samples)
 
 
 <span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
     main()
-</code></pre></div>
+</code></pre></details></div>
+<h2 id="references">References</h2>
+<div class="csl-bib-body references">
+  <div id="ref-03-bnn-in-pyro-1" data-csl-entry-id="smith1988adap" class="csl-entry">
+    <div class="csl-left-margin">[1]</div><div class="csl-right-inline">J. W. Smith, J. Everhart, W. Dickson, W. Knowler, and R. Johannes, “Using the ADAP Learning Algorithm to Forecast the Onset of Diabetes Mellitus,” <i>Proc Annu Symp Comput Appl Med Care</i>, pp. 261–265, Nov. 1988.</div>
+  </div>
+  <div id="ref-03-bnn-in-pyro-2" data-csl-entry-id="vanschoren2014openml" class="csl-entry">
+    <div class="csl-left-margin">[2]</div><div class="csl-right-inline">J. Vanschoren, J. N. van Rijn, B. Bischl, and L. Torgo, “OpenML: networked science in machine learning,” <i>SIGKDD Explor. Newsl.</i>, vol. 15, no. 2, pp. 49–60, Jun. 2014, doi: 10.1145/2641190.2641198.</div>
+  </div>
+</div>
 
         </div>
         <aside class="post-author" aria-label="Author">
@@ -394,12 +550,14 @@ OUT_DIM = <span class="hljs-number">1</span>
           </div>
         </aside>
         <footer class="ai-statement">
-<p style="text-align: center;"><strong>AI statement</strong></p><p>Content and code were written by me. Claude Code with Opus 5.5 was used for the following: Creating TikZ figures, reviewing and challenging ideas for examples.</p>
+<p style="text-align: center;"><strong>AI statement</strong></p><p>Initial drafts for content and code were written by me. Claude Code with Opus 5.5 was used for the following: Creating figures, reviewing and challenging ideas for examples.</p>
         </footer>
         <nav class="series-nav" aria-label="Chapter navigation">
   <a class="prev" href="../../posts/pyro/02-svi.html"><span class="series-nav-label">&larr; Previous</span>Variational Inference</a>
   <a class="next" href="../../posts/pyro/04-unsupervised-irt.html"><span class="series-nav-label">Next &rarr;</span>Unsupervised Item Response Models with Pyro</a>
         </nav>
+          </div>
+        </div>
       </article>
     </div>
   </main>

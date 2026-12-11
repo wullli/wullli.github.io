@@ -10,6 +10,7 @@ const { Marked } = require('marked');
 const { markedHighlight } = require('marked-highlight');
 const hljs = require('highlight.js');
 const markedKatex = require('marked-katex-extension');
+const { cite, citer } = require('./cite');
 
 // Highlight fenced code at build time; colours come from --hl-* tokens in style.css
 const marked = new Marked(markedHighlight({
@@ -195,7 +196,7 @@ function expandIncludes(body, file) {
 // for its chapters).
 function loadMarkdown(file, defaults = {}) {
   const { meta, body: raw } = parseFrontMatter(fs.readFileSync(file, 'utf8'), file);
-  const body = expandIncludes(raw, file);
+  const body = expandIncludes(cite(raw, file), file);
   if (!meta.title) throw new Error(file + ': front matter needs "title"');
   const date = meta.date || defaults.date;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) {
@@ -208,7 +209,8 @@ function loadMarkdown(file, defaults = {}) {
     tags:    meta.tags ? meta.tags.split(',').map(t => t.trim()).filter(Boolean) : (defaults.tags || []),
     draft:   meta.draft === 'true',
     hidden:  meta.draft === 'true' && !SHOW_DRAFTS,
-    html:    marked.parse(body)
+    html:    marked.parse(body),
+    source:  { raw, file }
   };
 }
 
@@ -601,8 +603,14 @@ function renderChapterPage(template, s, c) {
 }
 
 // One-page view: chapter titles become h2, so each chapter's headings move down a level.
-function renderSeriesAllPage(template, s) {
+// Citations are numbered across the whole series and listed once at the end.
+function renderSeriesAllPage(template, series) {
   const demote = html => html.replace(/<(\/?)h([2-5])\b/g, (_, slash, n) => '<' + slash + 'h' + (+n + 1));
+  const citations = citer('ref-' + series.slug);
+  const s = { ...series, chapters: series.chapters.map(c => ({ ...c, ...withSectionIds({
+    html: marked.parse(expandIncludes(citations.link(c.source.raw, c.source.file), c.source.file))
+  }) })) };
+  const bibliography = citations.references();
   return renderPage(template, {
     hidden: s.hidden, url: s.allUrl, title: s.title + ' (all chapters)', desc: s.summary || s.title,
     date: s.date, modified: s.sortDate, tags: s.tags, series: s,
@@ -622,6 +630,14 @@ function renderSeriesAllPage(template, s) {
           '          </div>',
           '        </section>'
         ].join('\n')).join('\n'),
+        bibliography && [
+          '        <section class="series-chapter" id="references">',
+          '          <h2 class="chapter-title">References</h2>',
+          '          <div class="post-body">',
+          bibliography,
+          '          </div>',
+          '        </section>'
+        ].join('\n'),
         s.aiStatement
       ])
     ].filter(Boolean).join('\n')

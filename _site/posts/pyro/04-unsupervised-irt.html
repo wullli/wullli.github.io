@@ -28,6 +28,8 @@
   <meta property="article:tag" content="item response theory">
   <meta property="article:tag" content="unsupervised learning">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Unsupervised Item Response Models with Pyro · Probabilistic Programming with Pyro","description":"This article describes the basic implementation process of unsupervised item response theory (IRT) models for label inference.","url":"https://wullli.github.io/posts/pyro/04-unsupervised-irt.html","mainEntityOfPage":"https://wullli.github.io/posts/pyro/04-unsupervised-irt.html","datePublished":"2026-10-13","dateModified":"2026-10-13","author":{"@type":"Person","name":"Pascal Wullschleger","url":"https://wullli.github.io/"},"keywords":"pyro, item response theory, unsupervised learning","inLanguage":"en","isPartOf":{"@type":"Blog","name":"Probabilistic Programming with Pyro","url":"https://wullli.github.io/posts/pyro.html"},"position":4}</script>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="../../katex/katex.min.css">
 </head>
 <body>
 
@@ -61,30 +63,398 @@
   <main>
     <div class="container">
       <article class="post">
-        <p class="post-back"><a href="../../blog.html">&larr; All posts</a></p>
-        <p class="series-kicker"><a href="../../posts/pyro.html">Probabilistic Programming with Pyro</a> &middot; Part 4 of 4</p>
+        <div class="blog-layout toc-layout">
+          <header class="toc-head">
         <h1>Unsupervised Item Response Models with Pyro <span class="draft-badge">Draft</span></h1>
         <time class="post-date" datetime="2026-10-13">13 October 2026</time>
-        <div class="blog-tags"><span class="blog-tag">pyro</span><span class="blog-tag">item response theory</span><span class="blog-tag">unsupervised learning</span></div>
-        <details class="series-box">
-          <summary>All chapters</summary>
+          </header>
+          <nav class="post-index toc-side" aria-label="Series">
+            <div class="toc-bar">
+              <a class="toc-back" href="../../blog.html">&larr; All posts</a>
+              <button type="button" class="toc-toggle" aria-expanded="true" aria-label="Hide sidebar" title="Hide sidebar"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M10 2.5v11"/></svg></button>
+            </div>
+            <div class="toc-body">
+              <h2 class="toc-series"><a href="../../posts/pyro.html">Probabilistic Programming with Pyro</a></h2>
 <ol class="series-chapters">
   <li>
-    <a href="../../posts/pyro/01-ppl-basics.html">What is Probabilistic Programming?</a> <span class="draft-badge">Draft</span>
+    <details class="toc-part">
+      <summary><a href="../../posts/pyro/01-ppl-basics.html">What is Probabilistic Programming?</a></summary>
+      <ul class="toc-sections">
+        <li><a href="../../posts/pyro/01-ppl-basics.html#why-a-language-for-probabilities">Why a language for probabilities?</a></li>
+        <li><a href="../../posts/pyro/01-ppl-basics.html#example-are-you-related-to-thomas-bayes">Example: Are you related to Thomas Bayes?</a></li>
+        <li><a href="../../posts/pyro/01-ppl-basics.html#attempt-1-prolog">Attempt 1: Prolog</a></li>
+        <li><a href="../../posts/pyro/01-ppl-basics.html#attempt-2-pyro">Attempt 2: Pyro</a></li>
+        <li><a href="../../posts/pyro/01-ppl-basics.html#checking-against-the-exact-answer">Checking against the exact answer</a></li>
+        <li><a href="../../posts/pyro/01-ppl-basics.html#conclusion">Conclusion</a></li>
+      </ul>
+    </details>
   </li>
   <li>
-    <a href="../../posts/pyro/02-svi.html">Variational Inference</a> <span class="draft-badge">Draft</span>
+    <details class="toc-part">
+      <summary><a href="../../posts/pyro/02-svi.html">Variational Inference</a></summary>
+      <ul class="toc-sections">
+        <li><a href="../../posts/pyro/02-svi.html#integrating-is-sometimes-hard">Integrating is sometimes hard</a></li>
+        <li><a href="../../posts/pyro/02-svi.html#estimating-posteriors">Estimating Posteriors</a></li>
+        <li><a href="../../posts/pyro/02-svi.html#evidence-lower-bound-elbo">Evidence Lower Bound (ELBO)</a></li>
+        <li><a href="../../posts/pyro/02-svi.html#the-mean-field-assumption">The Mean-Field Assumption</a></li>
+        <li><a href="../../posts/pyro/02-svi.html#the-reparameterization-trick">The Reparameterization Trick</a></li>
+        <li><a href="../../posts/pyro/02-svi.html#conclusion">Conclusion</a></li>
+        <li><a href="../../posts/pyro/02-svi.html#references">References</a></li>
+      </ul>
+    </details>
   </li>
   <li>
-    <a href="../../posts/pyro/03-bnn-in-pyro.html">Pyro Fundamentals</a> <span class="draft-badge">Draft</span>
+    <details class="toc-part">
+      <summary><a href="../../posts/pyro/03-bnn-in-pyro.html">Pyro Through the Example of a BNN</a></summary>
+      <ul class="toc-sections">
+        <li><a href="../../posts/pyro/03-bnn-in-pyro.html#the-example-problem">The Example Problem</a></li>
+        <li><a href="../../posts/pyro/03-bnn-in-pyro.html#the-network">The Network</a></li>
+        <li><a href="../../posts/pyro/03-bnn-in-pyro.html#training-with-svi">Training with SVI</a></li>
+        <li><a href="../../posts/pyro/03-bnn-in-pyro.html#does-it-learn">Does It Learn?</a></li>
+        <li><a href="../../posts/pyro/03-bnn-in-pyro.html#conclusion">Conclusion</a></li>
+        <li><a href="../../posts/pyro/03-bnn-in-pyro.html#references">References</a></li>
+      </ul>
+    </details>
   </li>
   <li class="current">
-    <a href="../../posts/pyro/04-unsupervised-irt.html" aria-current="page">Unsupervised Item Response Models with Pyro</a> <span class="draft-badge">Draft</span>
+    <details class="toc-part" open>
+      <summary><a href="../../posts/pyro/04-unsupervised-irt.html" aria-current="page">Unsupervised Item Response Models with Pyro</a></summary>
+      <ul class="toc-sections">
+        <li><a href="#test-theory-versus-annotation">Test Theory versus Annotation</a></li>
+        <li><a href="#the-data">The Data</a></li>
+        <li><a href="#the-model">The Model</a></li>
+        <li><a href="#training-with-svi">Training with SVI</a></li>
+        <li><a href="#inferring-the-true-labels">Inferring the True Labels</a></li>
+        <li><a href="#does-it-work">Does It Work?</a></li>
+        <li><a href="#conclusion">Conclusion</a></li>
+        <li><a href="#references">References</a></li>
+      </ul>
+    </details>
   </li>
 </ol>
-          <p class="series-all"><a href="../../posts/pyro/all.html">Read the whole series on one page</a></p>
-        </details>
+              <h2 class="toc-keywords">Keywords</h2>
+              <div class="blog-tags"><span class="blog-tag">pyro</span><span class="blog-tag">item response theory</span><span class="blog-tag">unsupervised learning</span></div>
+              <p class="series-all"><a href="../../posts/pyro/all.html">Read the whole series on one page</a></p>
+            </div>
+          </nav>
+          <div class="toc-main">
         <div class="post-body">
+<h2 id="test-theory-versus-annotation">Test Theory versus Annotation</h2>
+<p>When collecting categorical annotations on a crowdsourcing platform, one might want to infer the true label, since a majority vote can be noisy.
+A common approach to this is the GLAD model <a class="cite-ref" href="#ref-04-unsupervised-irt-1">[1]</a>, which its authors relate to item response theory (IRT).
+IRT models are fit to test responses and estimate quantities such as the difficulty of each question, how well each question discriminates between strong and weak test-takers, and the ability of each test-taker. However, GLAD is not a standard IRT model.
+I thought to myself that annotation seems to be the unsupervised counterpart to test taking: the annotators take the test, but nobody knows the correct answers. To my surprise I found relatively little literature 
+on the topic of applying approaches from IRT to annotations, prompting me to try out unsupervised IRT models myself.
+This post contains a simplified version of IRT models for label inference. A more complete overview of this topic can be found in our preprint <a class="cite-ref" href="#ref-04-unsupervised-irt-2">[2]</a>, 
+which also discusses the multi-class setting and similar models to the one shown here with some bells and whistles. </p>
+<h2 id="the-data">The Data</h2>
+<p>We use the Toloka Aggregation Relevance 2 dataset <a class="cite-ref" href="#ref-04-unsupervised-irt-3">[3]</a>, which contains binary relevance labels for query-document pairs collected on the Toloka crowdsourcing platform in 2016, and load it through Crowd-Kit <a class="cite-ref" href="#ref-04-unsupervised-irt-4">[4]</a>.</p>
+<p>The annotations might look something like this:</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.16em" columnalign="center center center center center center center" columnlines="solid none none none none none" columnspacing="1em" rowlines="solid none none none none"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msub><mi>l</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>=</mo><mn>2</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>=</mo><mn>3</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>=</mo><mn>4</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>=</mo><mn>5</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>=</mo><mn>6</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mo lspace="0em" rspace="0em">⋅</mo></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mo lspace="0em" rspace="0em">⋅</mo></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>i</mi><mo>=</mo><mn>2</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mo lspace="0em" rspace="0em">⋅</mo></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mo lspace="0em" rspace="0em">⋅</mo></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>i</mi><mo>=</mo><mn>3</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mo lspace="0em" rspace="0em">⋅</mo></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mo lspace="0em" rspace="0em">⋅</mo></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>i</mi><mo>=</mo><mn>4</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mo lspace="0em" rspace="0em">⋅</mo></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mo lspace="0em" rspace="0em">⋅</mo></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>i</mi><mo>=</mo><mn>5</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mo lspace="0em" rspace="0em">⋅</mo></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mo lspace="0em" rspace="0em">⋅</mo></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{array}{c|cccccc}
+l_{ij} &amp; j=1 &amp; j=2 &amp; j=3 &amp; j=4 &amp; j=5 &amp; j=6 \\
+\hline
+i=1 &amp; 1 &amp; 1 &amp; \cdot &amp; 0 &amp; 1 &amp; \cdot \\
+i=2 &amp; 0 &amp; \cdot &amp; 0 &amp; 0 &amp; \cdot &amp; 1 \\
+i=3 &amp; \cdot &amp; 1 &amp; 1 &amp; \cdot &amp; 0 &amp; 1 \\
+i=4 &amp; 1 &amp; 0 &amp; \cdot &amp; 1 &amp; \cdot &amp; 0 \\
+i=5 &amp; \cdot &amp; 0 &amp; 0 &amp; \cdot &amp; 0 &amp; 0
+\end{array}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:7.2em;vertical-align:-3.35em;"></span><span class="mord"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.85em;"><span style="top:-5.85em;"><span class="pstrut" style="height:5.85em;"></span><span class="mtable"><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.85em;"><span style="top:-6.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0197em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span><span style="top:-4.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">1</span></span></span><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">2</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">3</span></span></span><span style="top:-1.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">4</span></span></span><span style="top:-0.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">5</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.35em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="vertical-separator" style="height:7.2em;border-right-width:0.04em;border-right-style:solid;margin:0 -0.02em;vertical-align:-3.35em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.85em;"><span style="top:-6.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">1</span></span></span><span style="top:-4.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">⋅</span></span></span><span style="top:-1.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-0.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">⋅</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.35em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.85em;"><span style="top:-6.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">2</span></span></span><span style="top:-4.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">⋅</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-1.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span><span style="top:-0.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.35em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.85em;"><span style="top:-6.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">3</span></span></span><span style="top:-4.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">⋅</span></span></span><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-1.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">⋅</span></span></span><span style="top:-0.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.35em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.85em;"><span style="top:-6.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">4</span></span></span><span style="top:-4.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">⋅</span></span></span><span style="top:-1.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-0.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">⋅</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.35em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.85em;"><span style="top:-6.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">5</span></span></span><span style="top:-4.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">⋅</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span><span style="top:-1.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">⋅</span></span></span><span style="top:-0.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.35em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:3.85em;"><span style="top:-6.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">6</span></span></span><span style="top:-4.81em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">⋅</span></span></span><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span><span style="top:-1.21em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span><span style="top:-0.01em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.35em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span></span></span><span style="top:-8.5em;"><span class="pstrut" style="height:5.85em;"></span><span class="katex-hline" style="border-bottom-width:0.04em;"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:3.35em;"><span></span></span></span></span></span></span></span></span></span>
+<p>Here, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>l</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">l_{ij}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9805em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0197em;">l</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0197em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> dentoes the label give to item <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi></mrow><annotation encoding="application/x-tex">i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> by annotator <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi></mrow><annotation encoding="application/x-tex">j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.854em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span></span></span>. We want to build a model that infers which is the true label (latent), given these annotations.
+Why? Because, the majority vote might fail in cases where we have spammers or annotators that missunderstood the task. </p>
+<div class="code-fold"><details><summary>12 import lines</summary><pre><code class="hljs language-python"><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">import</span> pyro
+<span class="hljs-keyword">import</span> pyro.distributions <span class="hljs-keyword">as</span> dist
+<span class="hljs-keyword">import</span> torch
+<span class="hljs-keyword">from</span> crowdkit.datasets <span class="hljs-keyword">import</span> load_dataset
+<span class="hljs-keyword">from</span> pyro.infer <span class="hljs-keyword">import</span> SVI, TraceEnum_ELBO, config_enumerate
+<span class="hljs-keyword">from</span> pyro.optim <span class="hljs-keyword">import</span> Adam
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> f1_score
+<span class="hljs-keyword">from</span> pyro.distributions <span class="hljs-keyword">import</span> constraints
+</code></pre></details><pre><code class="hljs language-python">STANDARD_NORMAL = dist.Normal(<span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>)
+PARAMS_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;irt_params.npz&quot;</span>)
+</code></pre></div>
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">load_relevance</span>():
+    labels, true_labels = load_dataset(<span class="hljs-string">&quot;relevance-2&quot;</span>)
+    items, tasks = pd.factorize(labels[<span class="hljs-string">&quot;task&quot;</span>])
+    annotators, _ = pd.factorize(labels[<span class="hljs-string">&quot;worker&quot;</span>])
+    gt_items = pd.Index(tasks).get_indexer(true_labels.index)
+    <span class="hljs-keyword">return</span> items, annotators, labels[<span class="hljs-string">&quot;label&quot;</span>].to_numpy(), gt_items, true_labels.to_numpy()
+</code></pre><h2 id="the-model">The Model</h2>
+<h3>The Generative Model</h3>
+<p><img src="../../images/irt_graphical_model.svg" alt="Graphical model of the unsupervised 2PL IRT model: the label y_ij of annotator j for item i depends on the item&#39;s discrimination a_i, difficulty b_i and true label z_i, and on the annotator&#39;s ability theta_j"></p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>σ</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>θ</mi><mi>j</mi></msub><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow><annotation encoding="application/x-tex">p_{ij} = \sigma\big(a_i (\theta_j - b_i)\big)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mord"><span class="delimsizing size1">(</span></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord"><span class="delimsizing size1">)</span></span></span></span></span></span>
+<p>The discrimination <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">a_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> sets the slope of the curve, while the ability <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\theta_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9805em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span> and the difficulty <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">b_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> shift it.
+GLAD instead uses <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo stretchy="false">(</mo><msub><mi>θ</mi><mi>j</mi></msub><msup><mi>e</mi><msub><mi>γ</mi><mi>i</mi></msub></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\sigma(\theta_j e^{\gamma_i})</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.0361em;vertical-align:-0.2861em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0556em;">γ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.0556em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="katex-sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span>, so both of its parameters only change the slope <a class="cite-ref" href="#ref-04-unsupervised-irt-2">[2]</a>.
+The standard form keeps the well-established IRT interpretations.</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>y</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>∼</mo><mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi></mrow><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>z</mi><mi>i</mi></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>z</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow></mrow><annotation encoding="application/x-tex">y_{ij} \sim \clik{\mathrm{Bernoulli}\big(p_{ij} z_i + (1 - p_{ij})(1 - z_i)\big)}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="enclosing m-lik"><span class="mord"><span class="mord mathrm">Bernoulli</span></span><span class="mord"><span class="delimsizing size1">(</span></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord"><span class="delimsizing size1">)</span></span></span></span></span></span></span>
+<pre><code class="hljs language-python"><span class="hljs-meta">@config_enumerate</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">model</span>(<span class="hljs-params">annotator_matrix: torch.Tensor, label_matrix: torch.Tensor, mask: torch.Tensor, n_annotators: <span class="hljs-built_in">int</span></span>):
+    n_items, n_slots = label_matrix.shape
+    difficulties = pyro.sample(<span class="hljs-string">&quot;b&quot;</span>, STANDARD_NORMAL.expand([n_items]).to_event(<span class="hljs-number">1</span>))
+    discriminations = pyro.sample(<span class="hljs-string">&quot;a&quot;</span>, dist.LogNormal(<span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>).expand([n_items]).to_event(<span class="hljs-number">1</span>))
+    abilities = pyro.sample(<span class="hljs-string">&quot;theta&quot;</span>, STANDARD_NORMAL.expand([n_annotators]).to_event(<span class="hljs-number">1</span>))
+
+    <span class="hljs-keyword">with</span> pyro.plate(<span class="hljs-string">&quot;items&quot;</span>, n_items, dim=-<span class="hljs-number">2</span>):
+        latent_labels = pyro.sample(<span class="hljs-string">&quot;z&quot;</span>, dist.Bernoulli(<span class="hljs-number">0.5</span>))
+        <span class="hljs-keyword">with</span> pyro.plate(<span class="hljs-string">&quot;slots&quot;</span>, n_slots, dim=-<span class="hljs-number">1</span>):
+            p_correct = torch.sigmoid(discriminations[:, <span class="hljs-literal">None</span>] * (abilities[annotator_matrix] - difficulties[:, <span class="hljs-literal">None</span>]))
+            label_probs = p_correct * latent_labels + (<span class="hljs-number">1</span> - p_correct) * (<span class="hljs-number">1</span> - latent_labels)
+            pyro.sample(<span class="hljs-string">&quot;y&quot;</span>, dist.Bernoulli(probs=label_probs).mask(mask), obs=label_matrix)
+</code></pre><h3>The Variational Distribution</h3>
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">guide</span>(<span class="hljs-params">annotator_matrix: torch.Tensor, label_matrix: torch.Tensor, mask: torch.Tensor, n_annotators: <span class="hljs-built_in">int</span></span>):
+    n_items = label_matrix.shape[<span class="hljs-number">0</span>]
+    difficulties_loc = pyro.param(<span class="hljs-string">&quot;b_loc&quot;</span>, torch.zeros(n_items))
+    difficulties_scale = pyro.param(<span class="hljs-string">&quot;b_scale&quot;</span>, torch.full((n_items,), <span class="hljs-number">1.0</span>), constraint=constraints.positive)
+
+    discriminations_loc = pyro.param(<span class="hljs-string">&quot;a_loc&quot;</span>, torch.zeros(n_items))
+    discriminations_scale = pyro.param(<span class="hljs-string">&quot;a_scale&quot;</span>, torch.full((n_items,), <span class="hljs-number">1.0</span>), constraint=constraints.positive)
+
+    abilities_loc = pyro.param(<span class="hljs-string">&quot;theta_loc&quot;</span>, torch.ones(n_annotators))
+    abilities_scale = pyro.param(<span class="hljs-string">&quot;theta_scale&quot;</span>, torch.full((n_annotators,), <span class="hljs-number">1.0</span>), constraint=constraints.positive)
+
+    pyro.sample(<span class="hljs-string">&quot;b&quot;</span>, dist.Normal(difficulties_loc, difficulties_scale).to_event(<span class="hljs-number">1</span>))
+    pyro.sample(<span class="hljs-string">&quot;a&quot;</span>, dist.LogNormal(discriminations_loc, discriminations_scale).to_event(<span class="hljs-number">1</span>))
+    pyro.sample(<span class="hljs-string">&quot;theta&quot;</span>, dist.Normal(abilities_loc, abilities_scale).to_event(<span class="hljs-number">1</span>))
+</code></pre><h3>Summing Out the True Labels</h3>
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">to_dense</span>(<span class="hljs-params">items: np.ndarray, annotators: np.ndarray, labels: np.ndarray</span>):
+    order = np.argsort(items, kind=<span class="hljs-string">&quot;stable&quot;</span>)
+    sorted_items = items[order]
+    counts = np.bincount(sorted_items)
+    slots = np.arange(<span class="hljs-built_in">len</span>(items)) - np.repeat(np.cumsum(counts) - counts, counts)
+    shape = (<span class="hljs-built_in">len</span>(counts), counts.<span class="hljs-built_in">max</span>())
+
+    label_matrix = torch.zeros(shape)
+    annotator_matrix = torch.zeros(shape, dtype=torch.long)
+    mask = torch.zeros(shape, dtype=torch.<span class="hljs-built_in">bool</span>)
+    label_matrix[sorted_items, slots] = torch.as_tensor(labels[order]).<span class="hljs-built_in">float</span>()
+    annotator_matrix[sorted_items, slots] = torch.as_tensor(annotators[order]).long()
+    mask[sorted_items, slots] = <span class="hljs-literal">True</span>
+    <span class="hljs-keyword">return</span> annotator_matrix, label_matrix, mask
+</code></pre><h2 id="training-with-svi">Training with SVI</h2>
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">fit</span>(<span class="hljs-params">annotator_matrix, label_matrix, mask, n_annotators</span>):
+    svi = SVI(model, guide, Adam({<span class="hljs-string">&quot;lr&quot;</span>: <span class="hljs-number">0.05</span>}), TraceEnum_ELBO(max_plate_nesting=<span class="hljs-number">2</span>))
+    <span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1_000</span>):
+        loss = svi.step(annotator_matrix, label_matrix, mask, n_annotators)
+
+        <span class="hljs-keyword">if</span> step % <span class="hljs-number">100</span> == <span class="hljs-number">0</span>:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Loss in step <span class="hljs-subst">{step}</span>: <span class="hljs-subst">{loss}</span>&quot;</span>)
+</code></pre><h2 id="inferring-the-true-labels">Inferring the True Labels</h2>
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">posterior_label_probs</span>(<span class="hljs-params">annotator_matrix, label_matrix, mask, n_annotators, num_samples: <span class="hljs-built_in">int</span> = <span class="hljs-number">100</span></span>):
+    elbo = TraceEnum_ELBO(max_plate_nesting=<span class="hljs-number">2</span>)
+    <span class="hljs-keyword">with</span> torch.no_grad():
+        probs = [elbo.compute_marginals(model, guide, annotator_matrix, label_matrix, mask, n_annotators)[<span class="hljs-string">&quot;z&quot;</span>].probs
+                 <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(num_samples)]
+    <span class="hljs-keyword">return</span> torch.stack(probs).mean(<span class="hljs-number">0</span>).squeeze(-<span class="hljs-number">1</span>).numpy()
+</code></pre><h2 id="does-it-work">Does It Work?</h2>
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">score</span>(<span class="hljs-params">y_pred: np.ndarray, y_true: np.ndarray</span>):
+    <span class="hljs-keyword">return</span> f1_score(y_true, y_pred, average=<span class="hljs-string">&quot;macro&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">label_probs: np.ndarray, gt_items: np.ndarray, gt_labels: np.ndarray</span>):
+    y_pred = (label_probs[gt_items] &gt; <span class="hljs-number">0.5</span>).astype(<span class="hljs-built_in">int</span>)
+    <span class="hljs-keyword">return</span> score(y_pred, gt_labels)
+</code></pre><h3>Baselines</h3>
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">majority_vote</span>(<span class="hljs-params">items: np.ndarray, labels: np.ndarray</span>):
+    <span class="hljs-keyword">return</span> np.bincount(items, weights=labels) / np.bincount(items)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">chance</span>(<span class="hljs-params">n_items: <span class="hljs-built_in">int</span>, seed: <span class="hljs-built_in">int</span> = <span class="hljs-number">0</span></span>):
+    <span class="hljs-keyword">return</span> np.random.default_rng(seed).random(n_items)
+</code></pre><h3>Exporting the Parameters</h3>
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">export</span>(<span class="hljs-params">label_probs: np.ndarray</span>):
+    param_store = pyro.get_param_store()
+    params = {
+        <span class="hljs-string">&quot;discriminations_loc&quot;</span>: param_store[<span class="hljs-string">&quot;a_loc&quot;</span>],
+        <span class="hljs-string">&quot;discriminations_scale&quot;</span>: param_store[<span class="hljs-string">&quot;a_scale&quot;</span>],
+        <span class="hljs-string">&quot;difficulties_loc&quot;</span>: param_store[<span class="hljs-string">&quot;b_loc&quot;</span>],
+        <span class="hljs-string">&quot;difficulties_scale&quot;</span>: param_store[<span class="hljs-string">&quot;b_scale&quot;</span>],
+        <span class="hljs-string">&quot;abilities_loc&quot;</span>: param_store[<span class="hljs-string">&quot;theta_loc&quot;</span>],
+        <span class="hljs-string">&quot;abilities_scale&quot;</span>: param_store[<span class="hljs-string">&quot;theta_scale&quot;</span>],
+    }
+    params = {name: value.detach().cpu().numpy() <span class="hljs-keyword">for</span> name, value <span class="hljs-keyword">in</span> params.items()}
+    params[<span class="hljs-string">&quot;label_probs&quot;</span>] = label_probs
+    np.savez(PARAMS_PATH, **params)
+    <span class="hljs-keyword">return</span> params
+</code></pre><h3>Putting It Together</h3>
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():
+    pyro.set_rng_seed(<span class="hljs-number">0</span>)
+    items, annotators, labels, gt_items, gt_labels = load_relevance()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">len</span>(labels)}</span> labels of <span class="hljs-subst">{items.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>}</span> items by <span class="hljs-subst">{annotators.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>}</span> annotators, &quot;</span>
+          <span class="hljs-string">f&quot;ground truth for <span class="hljs-subst">{<span class="hljs-built_in">len</span>(gt_items)}</span> items&quot;</span>)
+
+    annotator_matrix, label_matrix, mask = to_dense(items, annotators, labels)
+    n_annotators = annotators.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>
+
+    pyro.clear_param_store()
+    fit(annotator_matrix, label_matrix, mask, n_annotators)
+
+    params = export(posterior_label_probs(annotator_matrix, label_matrix, mask, n_annotators))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score: <span class="hljs-subst">{evaluate(params[<span class="hljs-string">&#x27;label_probs&#x27;</span>], gt_items, gt_labels)}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Majority vote F1 score: <span class="hljs-subst">{evaluate(majority_vote(items, labels), gt_items, gt_labels)}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Chance F1 score: <span class="hljs-subst">{evaluate(chance(items.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>), gt_items, gt_labels)}</span>&quot;</span>)
+</code></pre><h2 id="conclusion">Conclusion</h2>
+<h3>Complete Code</h3>
+<div class="code-fold"><details class="code-collapse"><summary>Show code (142 lines)</summary><details><summary>12 import lines</summary><pre><code class="hljs language-python"><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+
+<span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
+<span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
+<span class="hljs-keyword">import</span> pyro
+<span class="hljs-keyword">import</span> pyro.distributions <span class="hljs-keyword">as</span> dist
+<span class="hljs-keyword">import</span> torch
+<span class="hljs-keyword">from</span> crowdkit.datasets <span class="hljs-keyword">import</span> load_dataset
+<span class="hljs-keyword">from</span> pyro.infer <span class="hljs-keyword">import</span> SVI, TraceEnum_ELBO, config_enumerate
+<span class="hljs-keyword">from</span> pyro.optim <span class="hljs-keyword">import</span> Adam
+<span class="hljs-keyword">from</span> sklearn.metrics <span class="hljs-keyword">import</span> f1_score
+<span class="hljs-keyword">from</span> pyro.distributions <span class="hljs-keyword">import</span> constraints
+</code></pre></details><pre><code class="hljs language-python">STANDARD_NORMAL = dist.Normal(<span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>)
+PARAMS_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;irt_params.npz&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">load_relevance</span>():
+    labels, true_labels = load_dataset(<span class="hljs-string">&quot;relevance-2&quot;</span>)
+    items, tasks = pd.factorize(labels[<span class="hljs-string">&quot;task&quot;</span>])
+    annotators, _ = pd.factorize(labels[<span class="hljs-string">&quot;worker&quot;</span>])
+    gt_items = pd.Index(tasks).get_indexer(true_labels.index)
+    <span class="hljs-keyword">return</span> items, annotators, labels[<span class="hljs-string">&quot;label&quot;</span>].to_numpy(), gt_items, true_labels.to_numpy()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">to_dense</span>(<span class="hljs-params">items: np.ndarray, annotators: np.ndarray, labels: np.ndarray</span>):
+    order = np.argsort(items, kind=<span class="hljs-string">&quot;stable&quot;</span>)
+    sorted_items = items[order]
+    counts = np.bincount(sorted_items)
+    slots = np.arange(<span class="hljs-built_in">len</span>(items)) - np.repeat(np.cumsum(counts) - counts, counts)
+    shape = (<span class="hljs-built_in">len</span>(counts), counts.<span class="hljs-built_in">max</span>())
+
+    label_matrix = torch.zeros(shape)
+    annotator_matrix = torch.zeros(shape, dtype=torch.long)
+    mask = torch.zeros(shape, dtype=torch.<span class="hljs-built_in">bool</span>)
+    label_matrix[sorted_items, slots] = torch.as_tensor(labels[order]).<span class="hljs-built_in">float</span>()
+    annotator_matrix[sorted_items, slots] = torch.as_tensor(annotators[order]).long()
+    mask[sorted_items, slots] = <span class="hljs-literal">True</span>
+    <span class="hljs-keyword">return</span> annotator_matrix, label_matrix, mask
+
+
+<span class="hljs-meta">@config_enumerate</span>
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">model</span>(<span class="hljs-params">annotator_matrix: torch.Tensor, label_matrix: torch.Tensor, mask: torch.Tensor, n_annotators: <span class="hljs-built_in">int</span></span>):
+    n_items, n_slots = label_matrix.shape
+    difficulties = pyro.sample(<span class="hljs-string">&quot;b&quot;</span>, STANDARD_NORMAL.expand([n_items]).to_event(<span class="hljs-number">1</span>))
+    discriminations = pyro.sample(<span class="hljs-string">&quot;a&quot;</span>, dist.LogNormal(<span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>).expand([n_items]).to_event(<span class="hljs-number">1</span>))
+    abilities = pyro.sample(<span class="hljs-string">&quot;theta&quot;</span>, STANDARD_NORMAL.expand([n_annotators]).to_event(<span class="hljs-number">1</span>))
+
+    <span class="hljs-keyword">with</span> pyro.plate(<span class="hljs-string">&quot;items&quot;</span>, n_items, dim=-<span class="hljs-number">2</span>):
+        latent_labels = pyro.sample(<span class="hljs-string">&quot;z&quot;</span>, dist.Bernoulli(<span class="hljs-number">0.5</span>))
+        <span class="hljs-keyword">with</span> pyro.plate(<span class="hljs-string">&quot;slots&quot;</span>, n_slots, dim=-<span class="hljs-number">1</span>):
+            p_correct = torch.sigmoid(discriminations[:, <span class="hljs-literal">None</span>] * (abilities[annotator_matrix] - difficulties[:, <span class="hljs-literal">None</span>]))
+            label_probs = p_correct * latent_labels + (<span class="hljs-number">1</span> - p_correct) * (<span class="hljs-number">1</span> - latent_labels)
+            pyro.sample(<span class="hljs-string">&quot;y&quot;</span>, dist.Bernoulli(probs=label_probs).mask(mask), obs=label_matrix)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">guide</span>(<span class="hljs-params">annotator_matrix: torch.Tensor, label_matrix: torch.Tensor, mask: torch.Tensor, n_annotators: <span class="hljs-built_in">int</span></span>):
+    n_items = label_matrix.shape[<span class="hljs-number">0</span>]
+    difficulties_loc = pyro.param(<span class="hljs-string">&quot;b_loc&quot;</span>, torch.zeros(n_items))
+    difficulties_scale = pyro.param(<span class="hljs-string">&quot;b_scale&quot;</span>, torch.full((n_items,), <span class="hljs-number">1.0</span>), constraint=constraints.positive)
+
+    discriminations_loc = pyro.param(<span class="hljs-string">&quot;a_loc&quot;</span>, torch.zeros(n_items))
+    discriminations_scale = pyro.param(<span class="hljs-string">&quot;a_scale&quot;</span>, torch.full((n_items,), <span class="hljs-number">1.0</span>), constraint=constraints.positive)
+
+    abilities_loc = pyro.param(<span class="hljs-string">&quot;theta_loc&quot;</span>, torch.ones(n_annotators))
+    abilities_scale = pyro.param(<span class="hljs-string">&quot;theta_scale&quot;</span>, torch.full((n_annotators,), <span class="hljs-number">1.0</span>), constraint=constraints.positive)
+
+    pyro.sample(<span class="hljs-string">&quot;b&quot;</span>, dist.Normal(difficulties_loc, difficulties_scale).to_event(<span class="hljs-number">1</span>))
+    pyro.sample(<span class="hljs-string">&quot;a&quot;</span>, dist.LogNormal(discriminations_loc, discriminations_scale).to_event(<span class="hljs-number">1</span>))
+    pyro.sample(<span class="hljs-string">&quot;theta&quot;</span>, dist.Normal(abilities_loc, abilities_scale).to_event(<span class="hljs-number">1</span>))
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">fit</span>(<span class="hljs-params">annotator_matrix, label_matrix, mask, n_annotators</span>):
+    svi = SVI(model, guide, Adam({<span class="hljs-string">&quot;lr&quot;</span>: <span class="hljs-number">0.05</span>}), TraceEnum_ELBO(max_plate_nesting=<span class="hljs-number">2</span>))
+    <span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1_000</span>):
+        loss = svi.step(annotator_matrix, label_matrix, mask, n_annotators)
+
+        <span class="hljs-keyword">if</span> step % <span class="hljs-number">100</span> == <span class="hljs-number">0</span>:
+            <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Loss in step <span class="hljs-subst">{step}</span>: <span class="hljs-subst">{loss}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">posterior_label_probs</span>(<span class="hljs-params">annotator_matrix, label_matrix, mask, n_annotators, num_samples: <span class="hljs-built_in">int</span> = <span class="hljs-number">100</span></span>):
+    elbo = TraceEnum_ELBO(max_plate_nesting=<span class="hljs-number">2</span>)
+    <span class="hljs-keyword">with</span> torch.no_grad():
+        probs = [elbo.compute_marginals(model, guide, annotator_matrix, label_matrix, mask, n_annotators)[<span class="hljs-string">&quot;z&quot;</span>].probs
+                 <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(num_samples)]
+    <span class="hljs-keyword">return</span> torch.stack(probs).mean(<span class="hljs-number">0</span>).squeeze(-<span class="hljs-number">1</span>).numpy()
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">score</span>(<span class="hljs-params">y_pred: np.ndarray, y_true: np.ndarray</span>):
+    <span class="hljs-keyword">return</span> f1_score(y_true, y_pred, average=<span class="hljs-string">&quot;macro&quot;</span>)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">label_probs: np.ndarray, gt_items: np.ndarray, gt_labels: np.ndarray</span>):
+    y_pred = (label_probs[gt_items] &gt; <span class="hljs-number">0.5</span>).astype(<span class="hljs-built_in">int</span>)
+    <span class="hljs-keyword">return</span> score(y_pred, gt_labels)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">majority_vote</span>(<span class="hljs-params">items: np.ndarray, labels: np.ndarray</span>):
+    <span class="hljs-keyword">return</span> np.bincount(items, weights=labels) / np.bincount(items)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">chance</span>(<span class="hljs-params">n_items: <span class="hljs-built_in">int</span>, seed: <span class="hljs-built_in">int</span> = <span class="hljs-number">0</span></span>):
+    <span class="hljs-keyword">return</span> np.random.default_rng(seed).random(n_items)
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">export</span>(<span class="hljs-params">label_probs: np.ndarray</span>):
+    param_store = pyro.get_param_store()
+    params = {
+        <span class="hljs-string">&quot;discriminations_loc&quot;</span>: param_store[<span class="hljs-string">&quot;a_loc&quot;</span>],
+        <span class="hljs-string">&quot;discriminations_scale&quot;</span>: param_store[<span class="hljs-string">&quot;a_scale&quot;</span>],
+        <span class="hljs-string">&quot;difficulties_loc&quot;</span>: param_store[<span class="hljs-string">&quot;b_loc&quot;</span>],
+        <span class="hljs-string">&quot;difficulties_scale&quot;</span>: param_store[<span class="hljs-string">&quot;b_scale&quot;</span>],
+        <span class="hljs-string">&quot;abilities_loc&quot;</span>: param_store[<span class="hljs-string">&quot;theta_loc&quot;</span>],
+        <span class="hljs-string">&quot;abilities_scale&quot;</span>: param_store[<span class="hljs-string">&quot;theta_scale&quot;</span>],
+    }
+    params = {name: value.detach().cpu().numpy() <span class="hljs-keyword">for</span> name, value <span class="hljs-keyword">in</span> params.items()}
+    params[<span class="hljs-string">&quot;label_probs&quot;</span>] = label_probs
+    np.savez(PARAMS_PATH, **params)
+    <span class="hljs-keyword">return</span> params
+
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():
+    pyro.set_rng_seed(<span class="hljs-number">0</span>)
+    items, annotators, labels, gt_items, gt_labels = load_relevance()
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">len</span>(labels)}</span> labels of <span class="hljs-subst">{items.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>}</span> items by <span class="hljs-subst">{annotators.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>}</span> annotators, &quot;</span>
+          <span class="hljs-string">f&quot;ground truth for <span class="hljs-subst">{<span class="hljs-built_in">len</span>(gt_items)}</span> items&quot;</span>)
+
+    annotator_matrix, label_matrix, mask = to_dense(items, annotators, labels)
+    n_annotators = annotators.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>
+
+    pyro.clear_param_store()
+    fit(annotator_matrix, label_matrix, mask, n_annotators)
+
+    params = export(posterior_label_probs(annotator_matrix, label_matrix, mask, n_annotators))
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score: <span class="hljs-subst">{evaluate(params[<span class="hljs-string">&#x27;label_probs&#x27;</span>], gt_items, gt_labels)}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Majority vote F1 score: <span class="hljs-subst">{evaluate(majority_vote(items, labels), gt_items, gt_labels)}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Chance F1 score: <span class="hljs-subst">{evaluate(chance(items.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>), gt_items, gt_labels)}</span>&quot;</span>)
+
+
+<span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
+    main()
+</code></pre></details></div>
+<h2 id="references">References</h2>
+<div class="csl-bib-body references">
+  <div id="ref-04-unsupervised-irt-1" data-csl-entry-id="NIPS2009_f899139d" class="csl-entry">
+    <div class="csl-left-margin">[1]</div><div class="csl-right-inline">J. Whitehill, T. Wu, J. Bergsma, J. Movellan, and P. Ruvolo, “Whose Vote Should Count More: Optimal Integration of Labels from Labelers of Unknown Expertise,” in <i>Advances in Neural Information Processing Systems</i>, Y. Bengio, D. Schuurmans, J. Lafferty, C. Williams, and A. Culotta, Eds., Curran Associates, Inc., 2009. [Online]. Available: <a href="https://proceedings.neurips.cc/paper_files/paper/2009/file/f899139df5e1059396431415e770c6dd-Paper.pdf">https://proceedings.neurips.cc/paper_files/paper/2009/file/f899139df5e1059396431415e770c6dd-Paper.pdf</a></div>
+  </div>
+  <div id="ref-04-unsupervised-irt-2" data-csl-entry-id="wullschleger2026learningcrowdsunsuperviseditem" class="csl-entry">
+    <div class="csl-left-margin">[2]</div><div class="csl-right-inline">P. Wullschleger, M. Zarharan, D. Daly, M. Pouly, and J. Foster, “Learning from Crowds with Unsupervised Item Response Models,” 2026, arXiv:2611.34602. [Online]. Available: <a href="https://arxiv.org/abs/2611.34602">https://arxiv.org/abs/2611.34602</a></div>
+  </div>
+  <div id="ref-04-unsupervised-irt-3" data-csl-entry-id="toloka2016relevance2" class="csl-entry">
+    <div class="csl-left-margin">[3]</div><div class="csl-right-inline">Toloka, “Toloka Aggregation Relevance 2 (TlkAgg2).” Dataset, labels collected in the Relevance 2 Gradations project; license CC BY-NC-SA 4.0, 2016. [Online]. Available: <a href="https://www.kaggle.com/datasets/edsukhodolskaya/toloka-aggregation-relevance-2">https://www.kaggle.com/datasets/edsukhodolskaya/toloka-aggregation-relevance-2</a></div>
+  </div>
+  <div id="ref-04-unsupervised-irt-4" data-csl-entry-id="ustalov2024crowdkit" class="csl-entry">
+    <div class="csl-left-margin">[4]</div><div class="csl-right-inline">D. Ustalov, N. Pavlichenko, and B. Tseitlin, “Learning from Crowds with Crowd-Kit,” <i>Journal of Open Source Software</i>, vol. 9, no. 96, p. 6227, 2024, doi: 10.21105/joss.06227.</div>
+  </div>
+</div>
+
         </div>
         <aside class="post-author" aria-label="Author">
           <a href="../../index.html" class="nav-avatar"><img src="../../images/me.jpeg" alt="Pascal Wullschleger"></a>
@@ -95,12 +465,14 @@
           </div>
         </aside>
         <footer class="ai-statement">
-<p style="text-align: center;"><strong>AI statement</strong></p><p>Content and code were written by me. Claude Code with Opus 5.5 was used for the following: Creating TikZ figures, reviewing and challenging ideas for examples.</p>
+<p style="text-align: center;"><strong>AI statement</strong></p><p>Initial drafts for content and code were written by me. Claude Code with Opus 5.5 was used for the following: Creating figures, reviewing and challenging ideas for examples.</p>
         </footer>
         <nav class="series-nav" aria-label="Chapter navigation">
-  <a class="prev" href="../../posts/pyro/03-bnn-in-pyro.html"><span class="series-nav-label">&larr; Previous</span>Pyro Fundamentals</a>
+  <a class="prev" href="../../posts/pyro/03-bnn-in-pyro.html"><span class="series-nav-label">&larr; Previous</span>Pyro Through the Example of a BNN</a>
   <a class="next" href="../../posts/pyro.html"><span class="series-nav-label">End of series</span>Back to overview</a>
         </nav>
+          </div>
+        </div>
       </article>
     </div>
   </main>

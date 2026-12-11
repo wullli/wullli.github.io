@@ -27,6 +27,11 @@ Figures are TikZ: `images/tikz/<name>.tex` (a `standalone` document that `\input
 `.tikz-cache/` by content hash, so only changed figures re-render. Files starting with `_`
 are shared includes, not figures.
 
+Cite with BibTeX keys from `publications.bib` or `refs.bib`: `[@key]` or `[@a; @b]`
+(ignored inside code). The build numbers them in order of first use and appends an IEEE
+"References" section (`cite.js`, citation-js with `csl/ieee.csl`). Titles print as written
+in the `.bib`, so write them in sentence case for IEEE. An unknown key stops the build.
+
 ## Citations on the About page
 
 Cite a publication in `index.html` with its BibTeX key:

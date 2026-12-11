@@ -27,6 +27,10 @@
 
   window._applyAccentVars = applyAccentVars;
   applyAccentVars(window._currentAccent, theme);
+
+  try {
+    if (localStorage.getItem('toc') === 'collapsed') document.documentElement.setAttribute('data-toc', 'collapsed');
+  } catch (e) {}
 }());
 
 function applyAccent(name) {
@@ -54,6 +58,25 @@ function syncToggleBtn() {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
+  var root = document.documentElement;
+  document.querySelectorAll('.toc-toggle').forEach(function (btn) {
+    function sync() {
+      var open = root.getAttribute('data-toc') !== 'collapsed';
+      var label = open ? 'Hide sidebar' : 'Show sidebar';
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    }
+    sync();
+    btn.addEventListener('click', function () {
+      var collapse = root.getAttribute('data-toc') !== 'collapsed';
+      if (collapse) root.setAttribute('data-toc', 'collapsed');
+      else root.removeAttribute('data-toc');
+      try { localStorage.setItem('toc', collapse ? 'collapsed' : 'open'); } catch (e) {}
+      sync();
+    });
+  });
+
   syncToggleBtn();
 
   var host = document.querySelector('.header-settings');

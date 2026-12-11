@@ -1,24 +1,24 @@
 ---
-title: Pyro Fundamentals
+title: Pyro Through the Example of a BNN
 date: 2026-10-13
 summary: Implementing the Bayesian neural network from the previous part in Pyro and training it with stochastic variational inference (SVI).
 tags: pyro, bayesian neural networks, variational inference
 draft: true
 ---
 
-## Overview
+## The Example Problem
 
-In this part of the series, we will implement the example BNN from the last part in pyro and test the implementation on the Pima Indians Diabetes Database dataset 
-through openml. The dataset contains 768 instances of 9 attributes for a patient, with the target being a binary indicator whether or not the patient exhibited signs of
-diabetes when the measurements were taken. It therefore represents a binary classification problem. To match the example BNN, we will only consider 2 attributes as input
-for the classifier: Plasma glucose concentration a 2 hours in an oral glucose tolerance test and 2-Hour serum insulin (mu U/ml). 
+One of my supervisors told me his PhD supervisor would always tell him "Math is easy until you try to solve an example". The same holds for ML in my experience. 
+In order to understand the fundamentals of Pyro, we will implement the example BNN from the last part in Pyro and test the implementation on the Pima Indians Diabetes Database [@smith1988adap] 
+through OpenML [@vanschoren2014openml]. The dataset contains 768 patients with eight attributes each and a binary target that indicates whether or not the patient exhibited signs of
+diabetes when the measurements were taken. It therefore represents a binary classification problem. To match the example BNN, we will only consider two attributes as input
+for the classifier: Plasma glucose concentration at 2 hours in an oral glucose tolerance test and 2-hour serum insulin ($\mu$U/ml). 
 
 
-## Building the BNN 
+## The Network
 
 Below follows the code for the Bayesian neural network (BNN) model from the previous part in Pyro.
-
-We start with the imports and some constants. We have 5 neurons in the hidden layer, two inputs and one output. 
+We start with the imports and some constants. We have five neurons in the hidden layer, two inputs and one output. 
 Furthermore, we set the prior for the BNN parameters to a standard normal.
 
 ```python fold-imports
@@ -31,6 +31,7 @@ from sklearn.datasets import fetch_openml
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 import numpy as np
+from pathlib import Path
 from pyro.distributions import constraints
 from sklearn.metrics import f1_score
 from pyro.infer import Predictive
@@ -39,6 +40,7 @@ DIM = 5
 PRIOR = dist.Normal(0.0, 1.0)
 IN_DIM = 2
 OUT_DIM = 1
+PREDICTIVE_PATH = Path(__file__).with_name("bnn_predictive.npz")
 ```
 
 
@@ -59,7 +61,12 @@ def forward(x: torch.Tensor,
 ```
 
 
-Then we define the generative model. This is where Pyro comes into play for the first time.
+### The Generative Model
+
+When defining the generative model, Pyro comes into play for the first time.
+The generative model defines our model of the data generation. It contains our assumptions about
+how the data we observe comes to be, i.e. the stochastic process that predicts the target from the
+features.
 
 ```python fold-imports
 def model(x: torch.Tensor, y: torch.Tensor | None = None):
@@ -74,7 +81,7 @@ def model(x: torch.Tensor, y: torch.Tensor | None = None):
         return pyro.sample("y", dist.Bernoulli(logits=logits), obs=y)
 ```
 
-What initially might be confusing is the `pyro.sample` here. The `expand` function here is necessary,
+What initially might be confusing is the `pyro.sample` here. The `expand` function is necessary,
 since the prior is univariate and would return just one dimension when sampling. However, 
 we want our weights to be a matrix, where each element is drawn independently from this prior.
 The `expand` just allows us to add batch dimensions for the sampling. The `to_event(2)` denotes that we
@@ -86,16 +93,23 @@ a Bernoulli distribution with the logits as its parameter. If an observation is 
 are not actually sampled and the `pyro.sample("y", dist.Bernoulli(logits=logits), obs=y)`
 will simply return the observation `y`. However, in that case, the statement will have the effect of marking this node
 in the underlying Bayesian network Pyro generates as observed and calculating how likely the observation is given
-our current distribution (Bernoulli of the logits). This score is saved in the background and it corresponds to the likelihood of the evidence lower bound (ELBO)
-as previously introduced ($$$$).
+our current distribution (Bernoulli of the logits). This score is saved in the background and it corresponds to the log-likelihood term of the evidence lower bound (ELBO)
+as previously introduced:
  
 
 $$
-\text{ELBO} = \underbrace{\mathbb{E}_{\boldsymbol{\Theta} \sim q}\big[\log p(\mathbf{x} \mid \boldsymbol{\Theta})\big]}_{\text{reconstruction / data fit}} - \underbrace{D_\text{KL}\big(q(\boldsymbol{\Theta}) \parallel p(\boldsymbol{\Theta})\big)}_{\text{regularization}}
+\text{ELBO} = \underbrace{\mathbb{E}_{\boldsymbol{\Theta} \sim q}\big[\log p(\mathbf{y} \mid \mathbf{x}, \boldsymbol{\Theta})\big]}_{\text{reconstruction / data fit}} - \underbrace{D_\text{KL}\big(q(\boldsymbol{\Theta}) \parallel p(\boldsymbol{\Theta})\big)}_{\text{regularisation}}
 $$
 
+In contrast to the previous part, the likelihood is now $p(\mathbf{y} \mid \mathbf{x}, \boldsymbol{\Theta})$ instead of $p(\mathbf{x} \mid \boldsymbol{\Theta})$.
+This is because our model is supervised: it does not model the features $\mathbf{x}$, it only predicts the targets $\mathbf{y}$ given the features.
 
 
+
+### The Variational Distribution
+
+The variational distribution defines how our approximate posterior $q$ is parameterised, i.e. what an optimiser can change to get closer to the true posterior during training.
+With `pyro.param` we can tell Pyro which values of $q$ are parameters that can be changed and we also tell it how to initialise the parameters. 
 ```python fold-imports
 def guide(x: torch.Tensor, y: torch.Tensor | None = None):
     weights_hidden_loc = pyro.param("w_h_loc", torch.randn(IN_DIM, DIM))
@@ -115,13 +129,16 @@ def guide(x: torch.Tensor, y: torch.Tensor | None = None):
     pyro.sample("b_h", dist.Normal(bias_h_loc, bias_h_scale).to_event(1))
     pyro.sample("b_o", dist.Normal(bias_o_loc, bias_o_scale).to_event(1))
 ```
+In contrast to a standard neural network, where each weight is a parameter, we instead have a distribution for each weight, thus `loc` parameters define the mean and `scale` parameters
+define the standard deviation of the distributions of the weights and biases. The `to_event(.)` tells Pyro which dimensions are part of the event and which are batch dimensions. Since our
+weights are a matrix, and biases are a vector, this is 2 dimensions for weights and 1 for biases. The figure below illustrates what happens when we sample from $q$. 
 
 
-![Left: the learned q for the diabetes BNN, with glucose and pedigree as inputs. Right: one sample from q, which is an ordinary network](images/bnn_q_sample_diabetes.svg)
+![Left: the learned q for the diabetes BNN, with glucose and insulin as inputs. Right: one sample from q, which is an ordinary network](images/bnn_q_sample_diabetes.svg)
 
 Each sample from $q$ gives a slightly different network and therefore a slightly different prediction. The spread of these predictions is the uncertainty of our model.
 
-## Fitting the Model
+## Training with SVI
 Defining how to fit the model is quite simple in Pyro:
 
 ```python fold-imports
@@ -138,11 +155,28 @@ def fit(x_train, y_train):
             print(f"Loss in step {step}: {loss}")
 ```
 
-This converts the features and labels into tensors, creates an SVI optimizer that uses Adam for gradient descent and a `Trace_ELBO` loss. The *trace* here refers to the fact that Pyro needs to track what actual instances were sampled for random Variables and what parameter values were used to calculate the ELBO. In the background the fit and producing a *Trace* graph object for each execution of the model, containing the traced properties. Using the trace, the likelihood in the elbo can be calculated using ... .
+This converts the features and labels into tensors, sets up SVI with the Adam optimiser for gradient descent and a `Trace_ELBO` loss. 
 
-## Evaluation
-First we define our main function. Initially we set a seed for reproducibility, fetch the data from openml and split it into a 70% train and 30% test split before $z$-normalisation. We convert the binary target into an integer where 1 indicates a positive diagnosis and 0 a negative.
-To test if our model actually trains, we first run the same model with random parameters through the evaluation and calculate the F1 and CI. Later we fit the model and run the evaluation again.
+**One SVI-step in Pyro roughly translates to the following:**
+1. Call the guide and sample an instance of the network using our current parameters (weight and bias distributions). The observed data is not used in the guide.
+2. Call the model with the observed data and calculate the $-\text{ELBO}$ (to turn maximisation into minimisation), scoring the sampled network under the priors and data.
+The sample calls in the model do not sample new weights and biases from the prior. Pyro replaces them with the guide's samples of the same name and only scores them under the prior.
+3. Calculate the gradient with respect to our parameters using the $-\text{ELBO}$.
+4. Step on the parameters using a learning rate and the gradients.
+
+In step 2, Pyro estimates the ELBO from above with a single sample $\boldsymbol{\Theta} \sim q$:
+
+$$
+\text{ELBO} \approx \underbrace{\log p(\mathbf{y} \mid \mathbf{x}, \boldsymbol{\Theta})}_{\text{reconstruction / data fit}} + \underbrace{\log p(\boldsymbol{\Theta}) - \log q(\boldsymbol{\Theta})}_{\text{negative regularisation}}
+$$
+
+The first term is the log-likelihood of the targets $\mathbf{y}$ given the features $\mathbf{x}$ (both observed) and our single sample from $q$, which estimates the expected log-likelihood. We can simply plug in the values we sampled from $q$
+to get an instance of the neural network, forward pass it and sum the log of the probability it gives the true target over all data points. This is our estimate of the data fit. For the second term we can evaluate the prior log-densities at
+our sample and we can also evaluate the log-density of our sample under $q$ with its current parameters. The difference $\log p(\boldsymbol{\Theta}) - \log q(\boldsymbol{\Theta})$ gives us an estimate of the regularisation term.
+
+## Does It Learn?
+First we define our main function. Initially we set a seed for reproducibility, fetch the data from OpenML and split it into a 70% train and 30% test split before $z$-normalisation. We convert the binary target into an integer where 1 indicates a positive diagnosis and 0 a negative.
+To test if our model actually trains, we first run the same model with random parameters through the evaluation and calculate the F1 and its 95% interval. Later we fit the model and run the evaluation again.
 ```python fold-imports
 def main():
     pyro.set_rng_seed(0)
@@ -161,23 +195,24 @@ def main():
     y_test = (y_test == "tested_positive").astype(int)
 
     pyro.clear_param_store()
-    guide(torch.as_tensor(x_train_scaled).float())  # creates w_h_loc, w_h_scale, w_o_
+    guide(torch.as_tensor(x_train_scaled).float())  # initializes the variational parameters in the param store
 
-    f1, ci = evaluate(x_test_scaled, y_test)
-    print(f"F1 score before: {f1}, CI: [{ci[0]}, {ci[1]}]")
+    f1, ci, scores_before, p_before = evaluate(x_test_scaled, y_test)
+    print(f"F1 score before: {f1}, 95% interval: [{ci[0]}, {ci[1]}]")
 
     fit(x_train_scaled, y_train)
 
-    f1, ci = evaluate(x_test_scaled, y_test)
-    print(f"F1 score after: {f1}, CI: [{ci[0]}, {ci[1]}]")
+    f1, ci, scores_after, p_after = evaluate(x_test_scaled, y_test)
+    print(f"F1 score after: {f1}, 95% interval: [{ci[0]}, {ci[1]}]")
 
+    p_superior = (scores_after[:, None] > scores_before[None, :]).mean()
+    print(f"P(after > before): {p_superior}")
+
+    np.savez(PREDICTIVE_PATH, p_before=p_before, p_after=p_after, y_test=y_test)
 ```
 
 
-The evaluation function takes the test data, converts it into tensors and takes 500 samples from the posterior distribution to estimate the performance of our model. We can get the confidence intervals for our predictions by simply looking up the percentiles on the 500 samples. For the point estimate we use the mean over the 500 samples.
-
-
-### 
+The evaluation function takes the test data, converts it into tensors and takes 500 samples from $q$ to estimate the performance of our model. We can get a 95% interval for the F1 score by simply looking up the 2.5th and 97.5th percentiles of the scores of the 500 samples. For the point estimate we average the predicted probabilities of the 500 samples and score this mean prediction. The function also returns the score of each sample and the samples themselves, which we use below.
 
 ```python fold-imports
 def evaluate(x_test, y_test):
@@ -193,8 +228,13 @@ def evaluate(x_test, y_test):
     ci_upper = np.percentile(y_pred_scores, 97.5)
 
     mean_score = score(predictive["p"].mean(dim=0), y_test_tensor)
-    return mean_score, (ci_lower, ci_upper) 
+    return mean_score, (ci_lower, ci_upper), y_pred_scores, predictive["p"].numpy()
 ```
+
+### Scoring the Samples
+
+For scoring, we simply use the sklearn F1 score implementation with a macro average. This means we average over classes, not samples, such that
+predicting the presence or absence of diabetes has equal weight, although one might be more common than the other.
 
 ```python fold-imports
 def score(y_pred_p: torch.Tensor, y_test_tensor):
@@ -202,8 +242,10 @@ def score(y_pred_p: torch.Tensor, y_test_tensor):
     return f1_score(y_test_tensor, y_pred.detach().numpy(), average='macro')
 ```
 
+Running the complete example should look something like this:
+
 ```
-F1 score before: 0.4713631865413162, CI: [0.40463917525773196, 0.6500277140928833]
+F1 score before: 0.4713631865413162, 95% interval: [0.40463917525773196, 0.6500277140928833]
 Loss in step 0: 383.72550159692764
 Loss in step 1000: 326.34576147794724
 Loss in step 2000: 318.8103500008583
@@ -214,10 +256,43 @@ Loss in step 6000: 304.6851567029953
 Loss in step 7000: 310.8294025659561
 Loss in step 8000: 308.0360019207001
 Loss in step 9000: 307.19950807094574
-F1 score after: 0.6944444444444444, CI: [0.6124978767401499, 0.6944444444444444]
+F1 score after: 0.6944444444444444, 95% interval: [0.6124978767401499, 0.6944444444444444]
+P(after > before): 0.982516
 ```
 
-## Complete Code
-```python fold-imports
+As we can guess from the numbers, the model learns something, but the performance is not great, which is to be expected 
+when only using two features. The 95% intervals of the untrained and the trained model overlap, so the intervals alone do not tell us 
+how clearly training improved the model. However, we can answer this question directly with the samples: 
+if we draw one network from $q$ before training and one after training, how often does the trained network score higher? 
+For this, the main function compares every pair of the 500 samples before and the 500 samples after training:
+
+```python
+p_superior = (scores_after[:, None] > scores_before[None, :]).mean()
+```
+
+The `None` adds an axis to the array, so (500,) becomes (500, 1) for the scores after training and (1, 500) for the scores before training.
+Comparing them, NumPy broadcasts both to (500, 500) giving $500 \times 500$ comparisons. This results in $P(\text{F1}_\text{after} > \text{F1}_\text{before}) \approx 0.98$. In 98% of the before and after network pairs, 
+the trained network is better. A value of 0.5 would mean that training made no difference, and a value of 1 that every trained network beats every untrained network.
+
+### Comparing Posterior Samples
+An intuitive way to see this is by plotting the macro F1 scores of the networks sampled from $q$ before and after training.
+In the plot we can clearly see that the distributions are different.
+
+![Macro F1 of the 500 samples from q before and after training. The dashed lines show the 95% intervals.](images/bnn_f1_before_after.svg)
+
+
+To get an understanding of what decision boundaries our model learns, we can plot them (left), since our features are only two-dimensional. Thin lines indicate the decision boundaries of networks sampled from $q$. The
+thick line indicates the decision boundary of the mean prediction. This way we can visually see the uncertainty of the boundary. Looking at the plot on the right, we can see that the uncertainty of our model increases for regions not covered by our data.
+
+![Left: mean of p over the glucose and insulin grid, with the decision boundary of the mean (thick) and of 40 samples from q (thin). Right: standard deviation of p over the samples from q.](images/bnn_uncertainty_grid.svg)
+
+
+## Conclusion
+We looked at Pyro fundamentals using the example of a BNN on the Diabetes dataset and saw that the Bayesian version of a neural network allows us to easily express the uncertainty of our model by sampling from the approximate posterior $q$.
+However, doing so requires more forward passes than point estimates which can become expensive. Additionally, we need more parameters to express an approximate posterior than a point estimate NN, since we need a mean and standard deviation for each weight and bias.
+
+
+### Complete Code
+```python fold-imports collapsed
 {% include "bnn.py" %}
 ```

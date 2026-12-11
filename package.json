@@ -5,6 +5,9 @@
     "build": "node build.js"
   },
   "dependencies": {
+    "@citation-js/core": "^0.9.0",
+    "@citation-js/plugin-bibtex": "^0.9.0",
+    "@citation-js/plugin-csl": "^0.9.0",
     "highlight.js": "^11.12.0",
     "katex": "^0.18.10",
     "marked": "18.0.13",

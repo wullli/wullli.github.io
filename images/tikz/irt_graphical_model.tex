@@ -1,0 +1,26 @@
+\documentclass[border=4pt]{standalone}
+\input{_preamble}
+\begin{document}
+\begin{tikzpicture}[px,
+    latent/.style={circle, draw=unit, fill=latentbg, line width=1.125pt, minimum size=45pt,
+                   inner sep=0pt, font=\fontsize{15}{18}\selectfont},
+    observed/.style={circle, draw=observed, fill=observedbg, line width=1.5pt, minimum size=45pt,
+                     inner sep=0pt, font=\fontsize{15}{18}\selectfont},
+    plate/.style={draw=edge, line width=1.125pt, rounded corners=8pt},
+    platelabel/.style={font=\fontsize{12.75}{15.3}\selectfont, text=muted},
+    arrow/.style={edge, line width=1.5pt, -{Triangle[length=7pt, width=7pt]}}]
+
+  \draw[plate] (60, 20) rectangle (530, 240);
+  \draw[plate] (395, 120) rectangle (710, 300);
+  \node[platelabel, anchor=south west] at (72, 232) {items $i = 1, \dots, I$};
+  \node[platelabel, anchor=south east] at (698, 292) {annotators $j = 1, \dots, J$};
+
+  \node[latent]   (a)     at (140, 75) {$a_i$};
+  \node[latent]   (b)     at (260, 75) {$b_i$};
+  \node[latent]   (z)     at (380, 75) {$z_i$};
+  \node[latent]   (theta) at (630, 180) {$\theta_j$};
+  \node[observed] (y)     at (462, 180) {$y_{ij}$};
+
+  \foreach \parent in {a, b, z, theta} \draw[arrow] (\parent) -- (y);
+\end{tikzpicture}
+\end{document}

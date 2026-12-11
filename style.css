@@ -417,6 +417,20 @@ a.cite-ref:hover {
   text-decoration: underline;
 }
 
+a.cite-ref:visited { color: var(--accent); }
+
+/* === Reference list (cite.js) === */
+.references .csl-entry {
+  display: grid;
+  grid-template-columns: 2.5em 1fr;
+  margin-bottom: 0.6rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.references .csl-left-margin { color: var(--accent); }
+
+.references .csl-right-inline { overflow-wrap: anywhere; }
+
 /* === About page === */
 
 .about-position {
