@@ -792,8 +792,14 @@ a.cite-ref:hover {
   .blog-layout { margin-right: -15.5rem; }
 }
 /* Below that the sidebar takes room from the post, so collapsing gives it back */
-@media (max-width: 1379px) {
-  :root[data-toc="collapsed"] .toc-layout { grid-template-columns: minmax(0, 1fr) auto; }
+/* Until the sidebar fits fully in the margin it takes room from the post, so
+   collapsing gives that room back; only the button (~2.5rem) stays beside it */
+@media (max-width: 1523px) {
+  :root[data-toc="collapsed"] .toc-layout {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem;
+    margin-right: calc(-1 * clamp(0px, (100vw - 900px) / 2 - 1.5rem, 2.5rem));
+  }
 }
 
 .post-featured { grid-area: post; }
@@ -877,9 +883,14 @@ a.cite-ref:hover {
 .series-actions { margin-top: 1.8rem; }
 
 .toc-layout {
+  grid-template-columns: minmax(0, 1fr) 15rem;
   grid-template-areas: "head index" "post index";
   grid-template-rows: auto 1fr;
+  column-gap: 3rem;
   margin-top: 0;
+  /* Hang the sidebar (15rem + 3rem gap) into whatever right margin the 900px
+     container leaves, so the text column narrows gradually, not at a breakpoint */
+  margin-right: calc(-1 * clamp(0px, (100vw - 900px) / 2 - 1.5rem, 18rem));
 }
 .toc-head { grid-area: head; min-width: 0; }
 .toc-main { grid-area: post; min-width: 0; margin-top: 2rem; }
@@ -889,7 +900,7 @@ a.cite-ref:hover {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-bottom: 1.2rem;
+  margin-bottom: 1.6rem;
 }
 .toc-toggle {
   display: flex;
@@ -906,19 +917,21 @@ a.cite-ref:hover {
   text-transform: none;
   letter-spacing: normal;
   line-height: 1.4;
+  margin-bottom: 1rem;
 }
-.post-index h2.toc-keywords { margin-top: 1.6rem; }
-.toc-side .blog-tags { margin-top: 0; gap: 0.3rem; }
+.post-index h2.toc-keywords { margin-top: 2rem; }
+.toc-side .blog-tags { margin-top: 0; gap: 0.4rem; }
+.toc-side .series-all { margin-top: 1rem; }
 .toc-side .blog-tag { font-size: 11px; padding: 0 7px 1px; }
 :root[data-toc="collapsed"] .toc-body,
 :root[data-toc="collapsed"] .toc-back { display: none; }
-:root[data-toc="collapsed"] .toc-side { border-left-color: transparent; }
+:root[data-toc="collapsed"] .toc-side { border-left-color: transparent; padding-left: 0; }
 :root[data-toc="collapsed"] .toc-bar { justify-content: flex-end; margin-bottom: 0; }
 .toc-main > .post-body:first-child,
 .toc-main > .series-chapter:first-child,
 .toc-main > .series-chapter:first-child .chapter-title { margin-top: 0; }
 .post-index .series-chapters { padding-left: 1.2rem; }
-.post-index .series-chapters li { margin-bottom: 0.6rem; }
+.post-index .series-chapters > li { margin-bottom: 0.9rem; line-height: 1.45; }
 .toc-part > summary { list-style: none; cursor: pointer; position: relative; padding-right: 1.1rem; }
 .toc-part > summary::-webkit-details-marker { display: none; }
 .toc-part > summary::after {
@@ -935,12 +948,26 @@ a.cite-ref:hover {
 }
 .toc-part[open] > summary::after { transform: rotate(45deg); }
 .post-index .toc-sections {
-  margin: 0.4rem 0 0.2rem;
-  padding-left: 0.7rem;
+  margin: 0.6rem 0 0.2rem;
+  padding-left: 0.85rem;
   border-left: 1px solid var(--rule);
-  font-size: var(--sz-xs);
+  font-size: 12.5px;
 }
-.post-index .toc-sections li { margin-bottom: 0.3rem; font-weight: 400; }
+.post-index .toc-sections li {
+  position: relative;
+  padding-left: 0.75rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+  font-weight: 400;
+}
+.post-index .toc-sections li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 0.35rem;
+  border-top: 1px solid var(--fg-muted);
+}
 .post-index .toc-sections a,
 .post-index li.current .toc-sections a { color: var(--fg-muted); font-weight: 400; }
 .post-index .toc-sections a:hover { color: var(--accent); }
@@ -1232,10 +1259,27 @@ footer .profile-links { gap: 1.1rem; }
     padding: 0 0 1rem;
     margin-bottom: 2rem;
   }
-  .toc-layout { grid-template-areas: "head" "index" "post"; grid-template-rows: none; }
-  .toc-side { grid-row: auto; margin: 1.5rem 0 0; }
+}
+
+/* Series pages stack earlier than blog.html: their sidebar is wider */
+@media (max-width: 959px) {
+  .toc-layout,
+  :root[data-toc="collapsed"] .toc-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "index" "post";
+    grid-template-rows: none;
+    margin-right: 0;
+  }
+  .toc-side {
+    grid-row: auto;
+    position: static;
+    max-height: none;
+    border-left: none;
+    border-bottom: 1px solid var(--rule);
+    padding: 0 0 1rem;
+    margin: 1.5rem 0 2rem;
+  }
   .toc-main { margin-top: 0; }
-  :root[data-toc="collapsed"] .toc-layout { grid-template-columns: minmax(0, 1fr); }
   :root[data-toc="collapsed"] .toc-side { padding-bottom: 0; margin-bottom: 1rem; border-bottom: none; }
 }
 

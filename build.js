@@ -322,12 +322,13 @@ function renderDate(iso) {
 }
 
 // Numbered chapter list; `current` is highlighted, `summaries` adds each teaser.
-// `sections` makes each chapter expandable to its h2 sections (`current` starts open).
+// `sections` makes each chapter expandable to its h2 sections (`current` starts open)
+// and leaves out draft badges, since the sidebar is narrow.
 // `anchors` links within the one-page view, where section ids carry a chapter prefix.
 // Links are root-relative like everything else (see renderPage).
 function renderChapterList(s, { current = null, summaries = false, anchors = false, sections = false } = {}) {
   const chapterLink = c => '<a href="' + (anchors ? '#chapter-' + c.num : c.url) + '"' +
-    (c === current ? ' aria-current="page"' : '') + '>' + esc(c.title) + '</a>' + draftBadge(c);
+    (c === current ? ' aria-current="page"' : '') + '>' + esc(c.title) + '</a>' + (sections ? '' : draftBadge(c));
   const sectionHref = (c, sec) => anchors ? '#chapter-' + c.num + '-' + sec.id
                                 : (c === current ? '' : c.url) + '#' + sec.id;
   return [
