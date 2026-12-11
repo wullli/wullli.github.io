@@ -791,6 +791,10 @@ a.cite-ref:hover {
 @media (min-width: 1380px) {
   .blog-layout { margin-right: -15.5rem; }
 }
+/* Below that the sidebar takes room from the post, so collapsing gives it back */
+@media (max-width: 1379px) {
+  :root[data-toc="collapsed"] .toc-layout { grid-template-columns: minmax(0, 1fr) auto; }
+}
 
 .post-featured { grid-area: post; }
 .post-featured .post-title {
@@ -872,7 +876,44 @@ a.cite-ref:hover {
 .series-summary { color: var(--fg-muted); font-size: var(--sz-sm); margin-top: 0.15rem; }
 .series-actions { margin-top: 1.8rem; }
 
-.toc-main { grid-area: post; min-width: 0; }
+.toc-layout {
+  grid-template-areas: "head index" "post index";
+  grid-template-rows: auto 1fr;
+  margin-top: 0;
+}
+.toc-head { grid-area: head; min-width: 0; }
+.toc-main { grid-area: post; min-width: 0; margin-top: 2rem; }
+.toc-side { grid-row: 1 / span 2; }
+.toc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.2rem;
+}
+.toc-toggle {
+  display: flex;
+  padding: 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--fg-muted);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.toc-toggle:hover { color: var(--accent); }
+.post-index h2.toc-series {
+  font-size: var(--sz-sm);
+  text-transform: none;
+  letter-spacing: normal;
+  line-height: 1.4;
+}
+.post-index h2.toc-keywords { margin-top: 1.6rem; }
+.toc-side .blog-tags { margin-top: 0; gap: 0.3rem; }
+.toc-side .blog-tag { font-size: 11px; padding: 0 7px 1px; }
+:root[data-toc="collapsed"] .toc-body,
+:root[data-toc="collapsed"] .toc-back { display: none; }
+:root[data-toc="collapsed"] .toc-side { border-left-color: transparent; }
+:root[data-toc="collapsed"] .toc-bar { justify-content: flex-end; margin-bottom: 0; }
 .toc-main > .post-body:first-child,
 .toc-main > .series-chapter:first-child,
 .toc-main > .series-chapter:first-child .chapter-title { margin-top: 0; }
@@ -1191,6 +1232,11 @@ footer .profile-links { gap: 1.1rem; }
     padding: 0 0 1rem;
     margin-bottom: 2rem;
   }
+  .toc-layout { grid-template-areas: "head" "index" "post"; grid-template-rows: none; }
+  .toc-side { grid-row: auto; margin: 1.5rem 0 0; }
+  .toc-main { margin-top: 0; }
+  :root[data-toc="collapsed"] .toc-layout { grid-template-columns: minmax(0, 1fr); }
+  :root[data-toc="collapsed"] .toc-side { padding-bottom: 0; margin-bottom: 1rem; border-bottom: none; }
 }
 
 @media (max-width: 600px) {

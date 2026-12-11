@@ -350,16 +350,31 @@ function renderChapterList(s, { current = null, summaries = false, anchors = fal
   ].join('\n');
 }
 
-// Chapter pages and the one-page view: content with a sticky chapter list beside
-// it (above it on narrow screens), in the same grid as blog.html's post index.
-function renderTocLayout(s, listOpts, content) {
+// Chapter pages and the one-page view: title, sticky sidebar and content in one grid.
+// The sidebar holds the way back, the series contents and the keywords; on narrow
+// screens it sits between title and content. theme.js handles the collapse button.
+const SIDEBAR_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" ' +
+  'stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/>' +
+  '<path d="M10 2.5v11"/></svg>';
+
+function renderTocLayout(s, { head, heading, links, tags, listOpts }, content) {
   return [
     '        <div class="blog-layout toc-layout">',
-    '          <nav class="post-index" aria-label="Contents">',
-    '            <h2>Contents</h2>',
+    '          <header class="toc-head">',
+    head.filter(Boolean).join('\n'),
+    '          </header>',
+    '          <nav class="post-index toc-side" aria-label="Series">',
+    '            <div class="toc-bar">',
+    '              <a class="toc-back" href="blog.html">&larr; All posts</a>',
+    '              <button type="button" class="toc-toggle" aria-expanded="true" aria-label="Hide sidebar" ' +
+      'title="Hide sidebar">' + SIDEBAR_ICON + '</button>',
+    '            </div>',
+    '            <div class="toc-body">',
+    '              <h2' + (heading.startsWith('<a') ? ' class="toc-series"' : '') + '>' + heading + '</h2>',
     renderChapterList(s, { ...listOpts, sections: true }),
-    listOpts.anchors ? '' :
-      '            <p class="series-all"><a href="' + s.allUrl + '">Read the whole series on one page</a></p>',
+    '              <p class="series-all">' + links + '</p>',
+    tags.length ? '              <h2 class="toc-keywords">Keywords</h2>\n              ' + renderTags(tags) : '',
+    '            </div>',
     '          </nav>',
     '          <div class="toc-main">',
     content.filter(Boolean).join('\n'),
@@ -562,13 +577,12 @@ function renderChapterPage(template, s, c) {
     hidden: s.hidden || c.hidden, url: c.url, title: c.title + ' · ' + s.title, desc: c.summary || s.summary || c.title,
     date: c.date, tags: c.tags, series: s, part: c.num,
     main: [
-      '        <p class="post-back"><a href="blog.html">&larr; All posts</a></p>',
-      '        <p class="series-kicker"><a href="' + s.url + '">' + esc(s.title) + '</a>' +
-        ' &middot; Part ' + c.num + ' of ' + s.chapters.length + '</p>',
-      '        <h1>' + esc(c.title) + draftBadge(c) + '</h1>',
-      '        ' + renderDate(c.date),
-      '        ' + renderTags(c.tags),
-      renderTocLayout(s, { current: c }, [
+      renderTocLayout(s, {
+        head: ['        <h1>' + esc(c.title) + draftBadge(c) + '</h1>', '        ' + renderDate(c.date)],
+        heading: '<a href="' + s.url + '">' + esc(s.title) + '</a>',
+        links: '<a href="' + s.allUrl + '">Read the whole series on one page</a>',
+        tags: c.tags, listOpts: { current: c }
+      }, [
         '        <div class="post-body">',
         c.html,
         '        </div>',
@@ -591,12 +605,12 @@ function renderSeriesAllPage(template, s) {
     hidden: s.hidden, url: s.allUrl, title: s.title + ' (all chapters)', desc: s.summary || s.title,
     date: s.date, modified: s.sortDate, tags: s.tags, series: s,
     main: [
-      '        <p class="post-back"><a href="' + s.url + '">&larr; Series overview</a></p>',
-      '        <p class="series-kicker">Series' + partsBadge(s) + ' &middot; one page</p>',
-      '        <h1>' + esc(s.title) + draftBadge(s) + '</h1>',
-      '        ' + renderDate(s.date),
-      '        ' + renderTags(s.tags),
-      renderTocLayout(s, { anchors: true }, [
+      renderTocLayout(s, {
+        head: ['        <h1>' + esc(s.title) + draftBadge(s) + '</h1>', '        ' + renderDate(s.date)],
+        heading: 'Contents',
+        links: '<a href="' + s.url + '">Series overview</a>',
+        tags: s.tags, listOpts: { anchors: true }
+      }, [
         s.chapters.map(c => [
           '        <section class="series-chapter" id="chapter-' + c.num + '">',
           '          <h2 class="chapter-title"><span class="chapter-num">Part ' + c.num + '</span>' +
