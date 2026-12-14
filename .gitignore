@@ -1,3 +1,20 @@
 node_modules/
 .tikz-cache/
 .claude/
+
+# LaTeX build artifacts
+posts/**/build/
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.run.xml
+*.snm
+*.toc
+*.xdv
+*.synctex.gz

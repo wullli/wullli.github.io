@@ -28,7 +28,6 @@
   <meta property="article:tag" content="bayesian neural networks">
   <meta property="article:tag" content="variational inference">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Pyro Through the Example of a BNN · Probabilistic Programming with Pyro","description":"Implementing the Bayesian neural network from the previous part in Pyro and training it with stochastic variational inference (SVI).","url":"https://wullli.github.io/posts/pyro/03-bnn-in-pyro.html","mainEntityOfPage":"https://wullli.github.io/posts/pyro/03-bnn-in-pyro.html","datePublished":"2026-10-13","dateModified":"2026-10-13","author":{"@type":"Person","name":"Pascal Wullschleger","url":"https://wullli.github.io/"},"keywords":"pyro, bayesian neural networks, variational inference","inLanguage":"en","isPartOf":{"@type":"Blog","name":"Probabilistic Programming with Pyro","url":"https://wullli.github.io/posts/pyro.html"},"position":3}</script>
-  <meta name="robots" content="noindex">
   <link rel="stylesheet" href="../../katex/katex.min.css">
 </head>
 <body>
@@ -144,7 +143,7 @@
 In order to understand the fundamentals of Pyro, we will implement the example BNN from the last part in Pyro and test the implementation on the Pima Indians Diabetes Database <a class="cite-ref" href="#ref-03-bnn-in-pyro-1">[1]</a> 
 through OpenML <a class="cite-ref" href="#ref-03-bnn-in-pyro-2">[2]</a>. The dataset contains 768 patients with eight attributes each and a binary target that indicates whether or not the patient exhibited signs of
 diabetes when the measurements were taken. It therefore represents a binary classification problem. To match the example BNN, we will only consider two attributes as input
-for the classifier: Plasma glucose concentration at 2 hours in an oral glucose tolerance test and 2-hour serum insulin (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi></mrow><annotation encoding="application/x-tex">\mu</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span></span></span></span>U/ml). </p>
+for the classifier: Plasma glucose concentration at 2 hours in an oral glucose tolerance test and age (years). </p>
 <h2 id="the-network">The Network</h2>
 <p>Below follows the code for the Bayesian neural network (BNN) model from the previous part in Pyro.
 We start with the imports and some constants. We have five neurons in the hidden layer, two inputs and one output. 
@@ -250,7 +249,7 @@ With <code>pyro.param</code> we can tell Pyro which values of <span class="katex
 </code></pre><p>In contrast to a standard neural network, where each weight is a parameter, we instead have a distribution for each weight, thus <code>loc</code> parameters define the mean and <code>scale</code> parameters
 define the standard deviation of the distributions of the weights and biases. The <code>to_event(.)</code> tells Pyro which dimensions are part of the event and which are batch dimensions. Since our
 weights are a matrix, and biases are a vector, this is 2 dimensions for weights and 1 for biases. The figure below illustrates what happens when we sample from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>. </p>
-<p><img src="../../images/bnn_q_sample_diabetes.svg" alt="Left: the learned q for the diabetes BNN, with glucose and insulin as inputs. Right: one sample from q, which is an ordinary network"></p>
+<p><img src="../../images/bnn_q_sample_diabetes.svg" alt="Left: the learned q for the diabetes BNN, with glucose and age as inputs. Right: one sample from q, which is an ordinary network"></p>
 <p>Each sample from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> gives a slightly different network and therefore a slightly different prediction. The spread of these predictions is the uncertainty of our model.</p>
 <h2 id="training-with-svi">Training with SVI</h2>
 <p>Defining how to fit the model is quite simple in Pyro:</p>
@@ -307,7 +306,7 @@ To test if our model actually trains, we first run the same model with random pa
     data: <span class="hljs-built_in">list</span>[np.ndarray]
     data = train_test_split(x, y, random_state=<span class="hljs-number">0</span>, test_size=<span class="hljs-number">0.3</span>)
     x_train, x_test, y_train, y_test = data
-    x_train, x_test = x_train[:, [<span class="hljs-number">1</span>, <span class="hljs-number">4</span>]], x_test[:, [<span class="hljs-number">1</span>, <span class="hljs-number">4</span>]]
+    x_train, x_test = x_train[:, [<span class="hljs-number">1</span>, <span class="hljs-number">7</span>]], x_test[:, [<span class="hljs-number">1</span>, <span class="hljs-number">7</span>]]
 
     scaler = StandardScaler()
     x_train_scaled = scaler.fit_transform(x_train)
@@ -353,19 +352,19 @@ predicting the presence or absence of diabetes has equal weight, although one mi
     y_pred = y_pred_p &gt; <span class="hljs-number">0.5</span>
     <span class="hljs-keyword">return</span> f1_score(y_test_tensor, y_pred.detach().numpy(), average=<span class="hljs-string">&#x27;macro&#x27;</span>)
 </code></pre><p>Running the complete example should look something like this:</p>
-<pre><code class="hljs">F1 score before: 0.4713631865413162, 95% interval: [0.40463917525773196, 0.6500277140928833]
-Loss in step 0: 383.72550159692764
-Loss in step 1000: 326.34576147794724
-Loss in step 2000: 318.8103500008583
-Loss in step 3000: 307.4944089651108
-Loss in step 4000: 309.21527421474457
-Loss in step 5000: 307.93951135873795
-Loss in step 6000: 304.6851567029953
-Loss in step 7000: 310.8294025659561
-Loss in step 8000: 308.0360019207001
-Loss in step 9000: 307.19950807094574
-F1 score after: 0.6944444444444444, 95% interval: [0.6124978767401499, 0.6944444444444444]
-P(after &gt; before): 0.982516
+<pre><code class="hljs">F1 score before: 0.45794361635324055, 95% interval: [0.40310077519379844, 0.6540397352937872]
+Loss in step 0: 371.58817249536514
+Loss in step 1000: 309.52813082933426
+Loss in step 2000: 303.9488263130188
+Loss in step 3000: 288.8465698957443
+Loss in step 4000: 289.50128918886185
+Loss in step 5000: 290.956376850605
+Loss in step 6000: 286.553258895874
+Loss in step 7000: 295.89102125167847
+Loss in step 8000: 295.5764134526253
+Loss in step 9000: 291.2791359424591
+F1 score after: 0.6866111526946108, 95% interval: [0.6417559575201259, 0.6996432633583067]
+P(after &gt; before): 0.98318
 </code></pre><p>As we can guess from the numbers, the model learns something, but the performance is not great, which is to be expected 
 when only using two features. The 95% intervals of the untrained and the trained model overlap, so the intervals alone do not tell us 
 how clearly training improved the model. However, we can answer this question directly with the samples: 
@@ -381,7 +380,7 @@ In the plot we can clearly see that the distributions are different.</p>
 <p><img src="../../images/bnn_f1_before_after.svg" alt="Macro F1 of the 500 samples from q before and after training. The dashed lines show the 95% intervals."></p>
 <p>To get an understanding of what decision boundaries our model learns, we can plot them (left), since our features are only two-dimensional. Thin lines indicate the decision boundaries of networks sampled from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>. The
 thick line indicates the decision boundary of the mean prediction. This way we can visually see the uncertainty of the boundary. Looking at the plot on the right, we can see that the uncertainty of our model increases for regions not covered by our data.</p>
-<p><img src="../../images/bnn_uncertainty_grid.svg" alt="Left: mean of p over the glucose and insulin grid, with the decision boundary of the mean (thick) and of 40 samples from q (thin). Right: standard deviation of p over the samples from q."></p>
+<p><img src="../../images/bnn_uncertainty_grid.svg" alt="Left: mean of p over the glucose and age grid, with the decision boundary of the mean (thick) and of 40 samples from q (thin). Right: standard deviation of p over the samples from q."></p>
 <h2 id="conclusion">Conclusion</h2>
 <p>We looked at Pyro fundamentals using the example of a BNN on the Diabetes dataset and saw that the Bayesian version of a neural network allows us to easily express the uncertainty of our model by sampling from the approximate posterior <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>.
 However, doing so requires more forward passes than point estimates which can become expensive. Additionally, we need more parameters to express an approximate posterior than a point estimate NN, since we need a mean and standard deviation for each weight and bias.</p>
@@ -483,13 +482,13 @@ PREDICTIVE_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;bnn_p
 
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">predict_grid</span>(<span class="hljs-params">scaler, x, resolution=<span class="hljs-number">80</span>, num_boundaries=<span class="hljs-number">40</span></span>):
     glucose = np.linspace(x[:, <span class="hljs-number">0</span>].<span class="hljs-built_in">min</span>(), x[:, <span class="hljs-number">0</span>].<span class="hljs-built_in">max</span>(), resolution)
-    insulin = np.linspace(x[:, <span class="hljs-number">1</span>].<span class="hljs-built_in">min</span>(), x[:, <span class="hljs-number">1</span>].<span class="hljs-built_in">max</span>(), resolution)
-    glucose_grid, insulin_grid = np.meshgrid(glucose, insulin)
-    grid = scaler.transform(np.column_stack([glucose_grid.ravel(), insulin_grid.ravel()]))
+    age = np.linspace(x[:, <span class="hljs-number">1</span>].<span class="hljs-built_in">min</span>(), x[:, <span class="hljs-number">1</span>].<span class="hljs-built_in">max</span>(), resolution)
+    glucose_grid, age_grid = np.meshgrid(glucose, age)
+    grid = scaler.transform(np.column_stack([glucose_grid.ravel(), age_grid.ravel()]))
 
     predictive = Predictive(model, guide=guide, num_samples=<span class="hljs-number">500</span>)(torch.as_tensor(grid).<span class="hljs-built_in">float</span>(), <span class="hljs-literal">None</span>)
     p = predictive[<span class="hljs-string">&quot;p&quot;</span>].numpy().reshape(-<span class="hljs-number">1</span>, resolution, resolution)
-    <span class="hljs-keyword">return</span> glucose, insulin, p.mean(axis=<span class="hljs-number">0</span>), p.std(axis=<span class="hljs-number">0</span>), p[:num_boundaries]
+    <span class="hljs-keyword">return</span> glucose, age, p.mean(axis=<span class="hljs-number">0</span>), p.std(axis=<span class="hljs-number">0</span>), p[:num_boundaries]
 
 
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():
@@ -499,7 +498,7 @@ PREDICTIVE_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;bnn_p
     data: <span class="hljs-built_in">list</span>[np.ndarray]
     data = train_test_split(x, y, random_state=<span class="hljs-number">0</span>, test_size=<span class="hljs-number">0.3</span>)
     x_train, x_test, y_train, y_test = data
-    x_train, x_test = x_train[:, [<span class="hljs-number">1</span>, <span class="hljs-number">4</span>]], x_test[:, [<span class="hljs-number">1</span>, <span class="hljs-number">4</span>]]
+    x_train, x_test = x_train[:, [<span class="hljs-number">1</span>, <span class="hljs-number">7</span>]], x_test[:, [<span class="hljs-number">1</span>, <span class="hljs-number">7</span>]]
 
     scaler = StandardScaler()
     x_train_scaled = scaler.fit_transform(x_train)
@@ -522,9 +521,9 @@ PREDICTIVE_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;bnn_p
     p_superior = (scores_after[:, <span class="hljs-literal">None</span>] &gt; scores_before[<span class="hljs-literal">None</span>, :]).mean()
     <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;P(after &gt; before): <span class="hljs-subst">{p_superior}</span>&quot;</span>)
 
-    glucose, insulin, p_mean, p_std, p_samples = predict_grid(scaler, np.vstack([x_train, x_test]))
+    glucose, age, p_mean, p_std, p_samples = predict_grid(scaler, np.vstack([x_train, x_test]))
     np.savez(PREDICTIVE_PATH, p_before=p_before, p_after=p_after, y_test=y_test, x_test=x_test,
-             glucose=glucose, insulin=insulin, p_mean=p_mean, p_std=p_std, p_samples=p_samples)
+             glucose=glucose, age=age, p_mean=p_mean, p_std=p_std, p_samples=p_samples)
 
 
 <span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:

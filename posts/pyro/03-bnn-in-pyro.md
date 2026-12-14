@@ -12,7 +12,7 @@ One of my supervisors told me his PhD supervisor would always tell him "Math is 
 In order to understand the fundamentals of Pyro, we will implement the example BNN from the last part in Pyro and test the implementation on the Pima Indians Diabetes Database [@smith1988adap] 
 through OpenML [@vanschoren2014openml]. The dataset contains 768 patients with eight attributes each and a binary target that indicates whether or not the patient exhibited signs of
 diabetes when the measurements were taken. It therefore represents a binary classification problem. To match the example BNN, we will only consider two attributes as input
-for the classifier: Plasma glucose concentration at 2 hours in an oral glucose tolerance test and 2-hour serum insulin ($\mu$U/ml). 
+for the classifier: Plasma glucose concentration at 2 hours in an oral glucose tolerance test and age (years). 
 
 
 ## The Network
@@ -134,7 +134,7 @@ define the standard deviation of the distributions of the weights and biases. Th
 weights are a matrix, and biases are a vector, this is 2 dimensions for weights and 1 for biases. The figure below illustrates what happens when we sample from $q$. 
 
 
-![Left: the learned q for the diabetes BNN, with glucose and insulin as inputs. Right: one sample from q, which is an ordinary network](images/bnn_q_sample_diabetes.svg)
+![Left: the learned q for the diabetes BNN, with glucose and age as inputs. Right: one sample from q, which is an ordinary network](images/bnn_q_sample_diabetes.svg)
 
 Each sample from $q$ gives a slightly different network and therefore a slightly different prediction. The spread of these predictions is the uncertainty of our model.
 
@@ -185,7 +185,7 @@ def main():
     data: list[np.ndarray]
     data = train_test_split(x, y, random_state=0, test_size=0.3)
     x_train, x_test, y_train, y_test = data
-    x_train, x_test = x_train[:, [1, 4]], x_test[:, [1, 4]]
+    x_train, x_test = x_train[:, [1, 7]], x_test[:, [1, 7]]
 
     scaler = StandardScaler()
     x_train_scaled = scaler.fit_transform(x_train)
@@ -245,19 +245,19 @@ def score(y_pred_p: torch.Tensor, y_test_tensor):
 Running the complete example should look something like this:
 
 ```
-F1 score before: 0.4713631865413162, 95% interval: [0.40463917525773196, 0.6500277140928833]
-Loss in step 0: 383.72550159692764
-Loss in step 1000: 326.34576147794724
-Loss in step 2000: 318.8103500008583
-Loss in step 3000: 307.4944089651108
-Loss in step 4000: 309.21527421474457
-Loss in step 5000: 307.93951135873795
-Loss in step 6000: 304.6851567029953
-Loss in step 7000: 310.8294025659561
-Loss in step 8000: 308.0360019207001
-Loss in step 9000: 307.19950807094574
-F1 score after: 0.6944444444444444, 95% interval: [0.6124978767401499, 0.6944444444444444]
-P(after > before): 0.982516
+F1 score before: 0.45794361635324055, 95% interval: [0.40310077519379844, 0.6540397352937872]
+Loss in step 0: 371.58817249536514
+Loss in step 1000: 309.52813082933426
+Loss in step 2000: 303.9488263130188
+Loss in step 3000: 288.8465698957443
+Loss in step 4000: 289.50128918886185
+Loss in step 5000: 290.956376850605
+Loss in step 6000: 286.553258895874
+Loss in step 7000: 295.89102125167847
+Loss in step 8000: 295.5764134526253
+Loss in step 9000: 291.2791359424591
+F1 score after: 0.6866111526946108, 95% interval: [0.6417559575201259, 0.6996432633583067]
+P(after > before): 0.98318
 ```
 
 As we can guess from the numbers, the model learns something, but the performance is not great, which is to be expected 
@@ -284,7 +284,7 @@ In the plot we can clearly see that the distributions are different.
 To get an understanding of what decision boundaries our model learns, we can plot them (left), since our features are only two-dimensional. Thin lines indicate the decision boundaries of networks sampled from $q$. The
 thick line indicates the decision boundary of the mean prediction. This way we can visually see the uncertainty of the boundary. Looking at the plot on the right, we can see that the uncertainty of our model increases for regions not covered by our data.
 
-![Left: mean of p over the glucose and insulin grid, with the decision boundary of the mean (thick) and of 40 samples from q (thin). Right: standard deviation of p over the samples from q.](images/bnn_uncertainty_grid.svg)
+![Left: mean of p over the glucose and age grid, with the decision boundary of the mean (thick) and of 40 samples from q (thin). Right: standard deviation of p over the samples from q.](images/bnn_uncertainty_grid.svg)
 
 
 ## Conclusion

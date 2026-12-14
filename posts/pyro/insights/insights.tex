@@ -1,0 +1,759 @@
+% ============================================================
+%  HSLU-style Beamer presentation
+% ============================================================
+\documentclass[aspectratio=169,8pt]{beamer}
+
+% ── Fonts ────────────────────────────────────────────────────
+\usepackage{fontspec}
+\setmainfont{Verdana}
+\setsansfont{Verdana}
+\setmonofont{Verdana}
+
+% ── Packages ─────────────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\graphicspath{{figures/}}
+\usepackage[style=authoryear,maxnames=2,backend=biber]{biblatex}
+\addbibresource{../../../refs.bib}
+\AtEveryBibitem{%
+  \clearfield{url}\clearfield{doi}\clearfield{eprint}\clearfield{abstract}%
+}
+
+% ── HSLU colour palette ──────────────────────────────────────
+\definecolor{hsluBlue}  {HTML}{77C5D8}
+\definecolor{hsluGreen} {HTML}{ADCA2A}
+\definecolor{hsluPink}  {HTML}{EC5A7A}
+\definecolor{hsluGold}  {HTML}{FCC300}
+\definecolor{hsluGray}  {HTML}{F0F0F0}
+\definecolor{hsluDkGray}{HTML}{808080}
+\definecolor{hsluBlack} {HTML}{000000}
+\definecolor{hsluDkOrange}{HTML}{E07B00}
+\definecolor{hsluPurple} {HTML}{7B4FB5}
+
+% ── Semantic math colours (same as the blog) ─────────────────
+\definecolor{mq}   {HTML}{1A6ABF}
+\definecolor{mpost}{HTML}{B5402A}
+\definecolor{mprior}{HTML}{2E7D32}
+\definecolor{mlik} {HTML}{B8680A}
+\definecolor{mev}  {HTML}{6F42C1}
+\definecolor{mpar} {HTML}{AD1457}
+\newcommand{\cq}[1]{\textcolor{mq}{#1}}
+\newcommand{\cpost}[1]{\textcolor{mpost}{#1}}
+\newcommand{\cprior}[1]{\textcolor{mprior}{#1}}
+\newcommand{\clik}[1]{\textcolor{mlik}{#1}}
+\newcommand{\cev}[1]{\textcolor{mev}{#1}}
+\newcommand{\cpar}[1]{\textcolor{mpar}{#1}}
+\newcommand{\vtheta}{\boldsymbol{\theta}}
+\newcommand{\vTheta}{\boldsymbol{\Theta}}
+\newcommand{\Eq}{\mathbb{E}_{\vTheta \sim \cq{q}}}
+\newcommand{\KL}{D_\text{KL}}
+
+% ── Code listings: Pyro-specific names highlighted ───────────
+\newfontfamily\codefont{Menlo}[Scale=MatchLowercase]
+\lstdefinestyle{code}{
+  basicstyle=\codefont\fontsize{6.5}{8}\selectfont,
+  columns=fullflexible, keepspaces=true,
+  showstringspaces=false,
+  backgroundcolor=\color{hsluGray},
+  frame=single, framerule=0pt, framesep=3pt,
+  xleftmargin=3pt, xrightmargin=3pt,
+  aboveskip=4pt, belowskip=4pt,
+  keywordstyle=\color{hsluBlack}\bfseries,
+  commentstyle=\color{hsluDkGray},
+  stringstyle=\color{hsluDkGray},
+}
+\lstdefinestyle{py}{style=code, language=Python,
+  emph={pyro,dist,sample,param,plate,deterministic,to_event,expand,obs,
+        SVI,Trace_ELBO,Predictive,constraints,clear_param_store},
+  emphstyle={\color{hsluPink}\bfseries},
+}
+\lstdefinestyle{prolog}{style=code, language=Prolog}
+\lstset{style=py}
+\lstdefinestyle{inl}{style=py, basicstyle=\codefont}
+\lstMakeShortInline[style=inl]`
+
+% ── Beamer theme base ────────────────────────────────────────
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+% Colours
+\setbeamercolor{normal text}      {fg=hsluBlack, bg=white}
+\setbeamercolor{frametitle}       {fg=hsluBlack, bg=white}
+\setbeamercolor{title}            {fg=hsluBlack}
+\setbeamercolor{subtitle}         {fg=hsluBlack}
+\setbeamercolor{structure}        {fg=hsluBlue}
+\setbeamercolor{item}             {fg=hsluBlue}
+\setbeamercolor{subitem}          {fg=hsluDkGray}
+\setbeamercolor{block title}      {fg=white, bg=hsluBlue}
+\setbeamercolor{block body}       {fg=hsluBlack, bg=hsluGray}
+\setbeamercolor{alerted text}     {fg=hsluPink}
+\setbeamercolor{example text}     {fg=hsluGreen}
+\setbeamercolor{bibliography entry author}{fg=hsluBlack}
+\setbeamercolor{bibliography entry title} {fg=hsluBlack}
+\setbeamercolor{bibliography entry location}{fg=hsluDkGray}
+\setbeamercolor{bibliography entry note} {fg=hsluDkGray}
+\setbeamertemplate{bibliography item}{}
+
+% Fonts
+\setbeamerfont{title}     {size=\fontsize{11}{13}, series=\bfseries}
+\setbeamerfont{subtitle}  {size=\fontsize{11}{13}, series=\normalfont}
+\setbeamerfont{frametitle}{size=\fontsize{11}{13}, series=\bfseries}
+\setbeamerfont{footline}  {size=\tiny}
+
+% ── Footer: thin rule + date left + slide number right ───────
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth]{normal text}%
+    \rule{\paperwidth}{0.4pt}%
+    \vskip4pt%
+    \begin{beamercolorbox}[wd=\paperwidth,
+        leftskip=0.04\paperwidth,
+        rightskip=0.04\paperwidth]{normal text}%
+      \usebeamerfont{footline}\color{hsluDkGray}\insertdate%
+      \hspace{1em} | \hspace{1em}%
+      \usebeamerfont{footline}\color{hsluDkGray}\insertsection%
+      \hfill%
+      \usebeamerfont{footline}\color{hsluDkGray}\insertframenumber%
+    \end{beamercolorbox}%
+    \vskip4pt%
+  \end{beamercolorbox}%
+}
+
+% ── No headline on regular slides ────────────────────────────
+\setbeamertemplate{headline}{}
+
+% ── Frame title: left-aligned, no background bar ─────────────
+\setbeamersize{text margin left=0.04\paperwidth,
+               text margin right=0.04\paperwidth}
+
+\setbeamertemplate{frametitle}{%
+  \vskip0.7cm%
+  \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}%
+  \insertframetitle\par%
+}
+
+% ── Title page ───────────────────────────────────────────────
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=north west] at
+      ([xshift=0.04\paperwidth,yshift=-1.0cm]current page.north west)
+      {\includegraphics[height=0.5cm]{logos/HSLU_Logo_DE_Schwarz_rgb.png}};
+  \end{tikzpicture}%
+  \vskip1.8cm%
+  {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+  \vskip0.4cm
+  {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}
+  \vskip1.0cm
+  {\footnotesize\color{hsluDkGray}\insertauthor\par}
+  \vskip0.05cm
+  {\footnotesize\color{hsluDkGray}\insertinstitute\par}
+  \vskip1.00cm
+  {\footnotesize\color{hsluDkGray}\insertdate\par}
+  \vfill
+}
+
+% ── Bullet style ─────────────────────────────────────────────
+\setbeamertemplate{itemize item}
+  {\small\raise0.5pt\hbox{\color{hsluBlue}$\bullet$}}
+\setbeamertemplate{itemize subitem}
+  {\small\raise0.5pt\hbox{\color{hsluDkGray}--}}
+
+% ── Metadata ─────────────────────────────────────────────────
+\title{Variational Inference \& Probabilistic Programming in Pyro}
+\author{Pascal Wullschleger}
+\institute{Maynooth University \& HSLU Applied AI Research Lab}
+\date{\today}
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+% ── Title slide ──────────────────────────────────────────────
+{
+  \setbeamertemplate{footline}{}
+  \setbeamertemplate{headline}{}
+  \begin{frame}[plain]
+    \titlepage
+  \end{frame}
+}
+
+\begin{frame}{Background}
+  \begin{itemize}
+    \item This talk grew out of my self-study of Pyro for Computational Tools for Research at Maynooth.
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{What is Probabilistic Programming?}
+% ============================================================
+
+\begin{frame}{Why a language for probabilities?}
+  \begin{itemize}
+    \item Why do we need a programming language for probabilities?
+    \item It only started to make sense when I thought about it as a \alert{declarative} language (think Prolog)
+  \end{itemize}
+  \vskip0.5cm
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+                & \textbf{Prolog}                                 & \textbf{Pyro} \\
+    \midrule
+    Model       & facts and rules: a deterministic model          & a probabilistic model \\
+    Inference   & backtracking                                    & e.g., SVI \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Outline}
+  \begin{enumerate}
+    \item \textbf{What is Probabilistic Programming?}\\
+      {\small\color{hsluDkGray}The core ideas of probabilistic programming and inference}
+    \vskip0.3cm
+    \item \textbf{Variational Inference}\\
+      {\small\color{hsluDkGray}Why exact Bayesian inference is intractable, and how variational inference and the evidence lower bound (ELBO) turn it into an optimization problem}
+    \vskip0.3cm
+    \item \textbf{Pyro Through the Example of a BNN}\\
+      {\small\color{hsluDkGray}Implementing the Bayesian neural network in Pyro and training it with stochastic variational inference (SVI)}
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Example: Are you related to Thomas Bayes?}
+  \begin{columns}[c]
+    \column{0.42\textwidth}
+      \begin{itemize}
+        \item You want to infer whether you share a common ancestor with Thomas Bayes
+        \item Is your father (William Bayes) the son of Thomas Bayes' brother Nathaniel, or descended from another Bayes family?
+        \item A DNA test shows that you share a stretch of DNA with a known descendant of Joshua Bayes
+      \end{itemize}
+      \vskip0.3cm
+      {\tiny\color{hsluDkGray}Fictional example. Numbers for illustration, not realistic.}
+    \column{0.56\textwidth}
+      \centering
+      \includegraphics[width=\textwidth, height=0.7\textheight, keepaspectratio]{bayes_family_tree_a.pdf}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Example: Are you related to Thomas Bayes?}
+  \begin{columns}[c]
+    \column{0.47\textwidth}
+      \begin{itemize}
+        \item \textbf{Prior:}\\ $\cprior{P(\text{Nathaniel is William's father})} = 0.6$\\
+          {\scriptsize\color{hsluDkGray}William named his eldest son Nathaniel: odds 1.5:1}
+        \item \textbf{Match if related:}\\ $\clik{P(\text{DNA match} \mid \text{related})} = 0.3$
+        \item \textbf{Match if not related:}\\ $\clik{P(\text{DNA match} \mid \text{not related})} = 0.01$
+      \end{itemize}
+      \vskip0.3cm
+      \textbf{Posterior:}\\ $\cpost{P(\text{Nathaniel is William's father} \mid \text{DNA match})}$
+    \column{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth, height=0.7\textheight, keepaspectratio]{bayes_family_tree_b.pdf}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Attempt 1: Prolog}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+\begin{lstlisting}[style=prolog]
+world(nathaniel_bayes).
+world(stranger).
+
+parent(_, joshua_bayes, thomas_bayes).
+parent(_, joshua_bayes, nathaniel_bayes).
+parent(_, william, you).
+parent(W, W, william).
+
+ancestor(W, A, X) :- parent(W, A, X).
+ancestor(W, A, X) :- parent(W, P, X),
+                     ancestor(W, A, P).
+
+related(W, X, Y) :- ancestor(W, A, X),
+                    ancestor(W, A, Y).
+\end{lstlisting}
+    \column{0.45\textwidth}
+      \begin{itemize}
+        \item Two possible outcomes (worlds): Nathaniel is William's father or he is a stranger
+        \item \lstinline[style=prolog]{_}: holds in any world
+        \item An ancestor is either a parent directly or recursively in the same world
+        \item Being related: two people are linked by an ancestor in the same world
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Attempt 1: Prolog}
+\begin{lstlisting}[style=prolog]
+observed(dna_match).
+
+valid(W) :-
+    world(W),
+    (observed(dna_match) -> once(related(W, you, thomas_bayes)) ; true).
+\end{lstlisting}
+\begin{lstlisting}[style=prolog]
+?- valid(W).
+W = nathaniel_bayes.
+\end{lstlisting}
+  \vskip0.3cm
+  \begin{itemize}
+    \item World \lstinline[style=prolog]{W} is valid if in this world you are related to Thomas Bayes
+    \item \alert{However}, in plain Prolog we can only work with facts: we drop the probabilities and treat the DNA match as a hard fact
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Attempt 2: Pyro}
+\begin{lstlisting}
+def model():
+    nathaniel = pyro.sample("nathaniel_is_father", dist.Bernoulli(0.6))
+    p_match = torch.where(nathaniel.bool(), torch.tensor(0.3), torch.tensor(0.01))
+    pyro.sample("dna_match", dist.Bernoulli(p_match), obs=torch.tensor(1.0))
+\end{lstlisting}
+  \vskip0.3cm
+  \begin{itemize}
+    \item The generative model: Nathaniel is William's father with \cprior{60\%} probability
+    \item The probability of a match depends on whether Nathaniel is the father (`torch.where`)
+    \item We provide our observation of a DNA match using `pyro.sample` with `obs=...`
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Attempt 2: Pyro}
+\begin{lstlisting}
+def guide():
+    q = pyro.param("q", torch.tensor(0.5), constraint=constraints.unit_interval)
+    pyro.sample("nathaniel_is_father", dist.Bernoulli(q))
+
+pyro.clear_param_store()
+svi = SVI(model, guide, Adam({"lr": 0.01}), Trace_ELBO())
+for step in range(20_000):
+    loss = svi.step()
+\end{lstlisting}\medskip
+  \begin{itemize}
+    \item The \cq{guide} is our current estimate of the posterior: the same latent variable, but a learnable probability `q`
+    \item SVI iteratively updates the guide to maximize the ELBO, which moves it closer to the true posterior
+  \end{itemize}\medskip
+\begin{lstlisting}
+P(Nathaniel is father | DNA match) = 0.985
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{Checking against the exact answer}
+  The evidence, summing over the hypotheses $h \in \{\text{Nathaniel}, \text{stranger}\}$:
+  \[
+    \cev{P(\text{match})} = \sum_h \cprior{P(h)}\, \clik{P(\text{match} \mid h)}
+      = \cprior{0.6} \cdot \clik{0.3} + \cprior{0.4} \cdot \clik{0.01} = 0.184
+  \]
+  \medskip
+  Bayes' rule:
+  \[
+    \cpost{P(\text{Nathaniel} \mid \text{match})}
+      = \frac{\cprior{P(\text{Nathaniel})}\, \clik{P(\text{match} \mid \text{Nathaniel})}}{\cev{P(\text{match})}}
+      = \frac{0.18}{\cev{0.184}} \approx 0.978
+  \]
+  \medskip
+  \begin{itemize}
+    \item SVI is in the ballpark (0.985), but not terribly accurate
+    \item Our guide can represent the exact posterior, so the gap is caused by noisy gradients
+  \end{itemize}
+  \vskip0.2cm
+  \alert{Why do we need SVI and the ELBO in the first place?}
+\end{frame}
+
+% ============================================================
+\section{Variational Inference}
+% ============================================================
+
+
+\begin{frame}{Example: a Bayesian neural network}
+  \centering
+  \vfill
+  \includegraphics[width=0.75\textwidth]{bnn_network.pdf}\\
+  {\tiny\color{hsluDkGray}Example Bayesian neural network with 2 inputs, 5 hidden units and 15 weights,
+  each with the same prior $\cprior{\mathcal{N}(0, 1)}$. The 6 biases are not shown.}
+  \vfill
+\end{frame}
+
+\begin{frame}{Integrating is sometimes hard}
+  We can write down the posterior easily using Bayes' rule:
+  \[
+    \cpost{p(\vtheta \mid \mathbf{x})}
+      = \frac{\cprior{p(\vtheta)}\; \clik{p(\mathbf{x} \mid \vtheta)}}{\cev{p(\mathbf{x})}}
+  \]
+  \medskip
+  However, it would require us to integrate over all possible weights:
+  \[
+    \cev{p(\mathbf{x})}
+      = \int_{\mathbb{R}^n} p(\vtheta, \mathbf{x})\; d\vtheta
+      = \int_{\mathbb{R}^n} \cprior{p(\vtheta)}\; \clik{p(\mathbf{x} \mid \vtheta)}\; d\vtheta
+  \]
+\end{frame}
+
+\begin{frame}{Integrating is sometimes hard}
+  \centering
+  \includegraphics[width=0.8\textwidth]{curse_of_dimensionality.pdf}\\
+  {\tiny\color{hsluDkGray}Grid points needed to integrate over 1, 2 and 3 weights at the same spacing}
+  \vskip0.2cm
+  \raggedright
+  \begin{itemize}
+    \item No closed-form solution: evaluate at points, add the slices
+    \item $100$ points per parameter, $21$ parameters: $10^{42}$ evaluations
+    \item At $10^{11}$ per second: $3 \times 10^{23}$ years
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Estimating Posteriors}
+  Two common ways to model the posterior when we cannot integrate:
+  \vskip0.4cm
+  \centering
+  \renewcommand{\arraystretch}{2}
+  \begin{tabular}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}}
+    \toprule
+                 & \textbf{Sampling}                                                         & \textbf{Variational inference (VI)} \\
+    \midrule
+    Idea         & Estimate the posterior by sampling parameters  & Pose the problem as an optimization \\
+    Examples     & Importance sampling, rejection sampling, MCMC  & SVI \\
+    Exactness    & Asymptotically exact                           & Not exact \\
+    Big datasets & Very expensive (complete dataset)              & More scalable (subset of the data) \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Estimating Posteriors}
+  We model each weight $\Theta_i$ with its own normal distribution, all independent of each other:
+  \[
+    \cpost{p(\vtheta \mid \mathbf{x})} \approx \cq{q(\vtheta)}
+      = \prod_{i=1}^{n} \mathcal{N}\big(\theta_i;\, \cpar{\mu_i}, \cpar{\sigma_i^2}\big)
+  \]
+  \medskip
+  \begin{itemize}
+    \item The parameters $\cpar{\mu_i}$ and $\cpar{\sigma_i}$ are what we will optimize
+    \item A normal network learns $\vtheta$ directly, while a Bayesian network learns $\cpar{\mu_i}$ and $\cpar{\sigma_i}$
+    \item Every time we sample from $\cq{q}$, we get an instance of a network
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Estimating Posteriors}
+  \centering
+  \includegraphics[width=0.8\textwidth]{bnn_q_sample.pdf}\\
+  {\tiny\color{hsluDkGray}Left: the learned $\cq{q}$, with its own normal distribution on every edge. Right: one sample from $\cq{q}$, which is an ordinary network.}
+  \vskip0.3cm
+  \raggedright
+  \begin{itemize}
+    \item Each edge has its own independent distribution (this is called the \alert{mean-field} assumption)
+    \item Our $\cq{q}$ ignores correlations between weights.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Estimating Posteriors}
+  \centering
+  \includegraphics[width=0.7\textwidth]{variational_family.pdf}
+  \vskip0.3cm
+  \raggedright
+  \begin{itemize}
+    \item The variational family $\mathcal{Q}$ contains every $\cq{q}$ we can express
+    \item VI finds $\cq{q^*}$: the closest $\cq{q}$ to the true posterior.
+  \end{itemize}
+  \vfill
+  {\tiny\color{hsluDkGray}Recreated from the NeurIPS 2016 tutorial on variational inference \parencite{blei2016vitutorial}.}
+\end{frame}
+
+\begin{frame}{Evidence Lower Bound (ELBO)}
+  To compare our two distributions, we can use the Kullback-Leibler (KL) divergence:
+  \[
+    \KL\big(\cq{q} \parallel \cpost{p}\big)
+      = \Eq\left[\log \frac{\cq{q(\vTheta)}}{\cpost{p(\vTheta \mid \mathbf{x})}}\right]
+  \]\\\bigskip
+
+  \alert{We cannot use this as an objective}: it requires exactly what we could not compute
+  \[
+    \cpost{p(\vtheta \mid \mathbf{x})}
+      = \frac{p(\vtheta, \mathbf{x})}{\cev{\int_{\mathbb{R}^n} p(\vtheta, \mathbf{x})\; d\vtheta}}
+  \]
+\end{frame}
+
+\begin{frame}{Evidence Lower Bound (ELBO)}
+  Through rearranging the KL divergence, it can be written as follows:
+  \[
+    \KL\big(\cq{q} \parallel \cpost{p}\big)
+      = \Eq\big[\log \cq{q(\vTheta)}\big] - \Eq\big[\log p(\vTheta, \mathbf{x})\big] + \cev{\log p(\mathbf{x})}
+  \]\\\medskip
+
+  Solving for $\cev{\log p(\mathbf{x})}$ we get the following:
+  \[
+    \cev{\log p(\mathbf{x})}
+      = \underbrace{\Eq\big[\log p(\vTheta, \mathbf{x})\big] - \Eq\big[\log \cq{q(\vTheta)}\big]}_{\text{ELBO}}
+      + \KL\big(\cq{q} \parallel \cpost{p}\big)
+  \]
+  \medskip
+  \begin{itemize}
+    \item $\cev{\log p(\mathbf{x})}$ is constant with regard to our optimization
+    \item So we can simply \alert{maximize the ELBO in order to minimize the KL divergence}
+    \item The KL divergence cannot be negative: $\cev{\log p(\mathbf{x})}$ is at least the ELBO, thus evidence \emph{lower bound}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{ELBO interpretation}
+  Split the joint probability with the chain rule:
+  \[
+    \text{ELBO} = \Eq\big[\log \clik{p(\mathbf{x} \mid \vTheta)}\big]
+      + \Eq\big[\log \cprior{p(\vTheta)}\big] - \Eq\big[\log \cq{q(\vTheta)}\big]
+  \]\medskip\\
+
+  The expectation of a log-ratio is exactly a KL divergence:
+  \[
+    \Eq\big[\log \cprior{p(\vTheta)} - \log \cq{q(\vTheta)}\big]
+      = -\Eq\left[\log \frac{\cq{q(\vTheta)}}{\cprior{p(\vTheta)}}\right]
+      = -\KL\big(\cq{q(\vTheta)} \parallel \cprior{p(\vTheta)}\big)
+  \]
+  \[
+    \text{ELBO} = \underbrace{\Eq\big[\log \clik{p(\mathbf{x} \mid \vTheta)}\big]}_{\clik{\text{reconstruction}}}
+      - \underbrace{\KL\big(\cq{q(\vTheta)} \parallel \cprior{p(\vTheta)}\big)}_{\cprior{\text{regularization}}}
+  \]
+  \medskip
+  \begin{itemize}
+    \item \clik{Reconstruction}: the likelier our data given our parameters, the higher this value
+    \item \cprior{Regularization}: penalizes $\cq{q}$ if it strays too far from our prior
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The Mean-Field Assumption}
+  We assume that all our parameters $\theta_i$ are independently distributed:
+  \[
+    \cq{q(\theta_1, \theta_2, \dots, \theta_n)} = q(\theta_1) \times q(\theta_2) \times \dots \times q(\theta_n)
+  \]
+  \[
+    \Eq\big[\log \cq{q(\vTheta)}\big]
+      = \Eq\Big[\sum_{i=1}^{n} \log \cq{q(\Theta_i)}\Big]
+      = \sum_{i=1}^{n} \mathbb{E}_{\Theta_i \sim \cq{q}}\big[\log \cq{q(\Theta_i)}\big]
+  \]
+  \medskip
+  \begin{itemize}
+    \item We calculate the expectation for each weight separately: each weight is normally distributed
+    \item $2n$ parameters instead of $n + n(n+1)/2$ with a full covariance matrix
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The Reparameterization Trick}
+  The expected log-likelihood does not have a known closed-form solution:
+  \[
+    \nabla_{\cpar{\mu},\cpar{\sigma}}\, \Eq\big[\log \clik{p(\mathbf{x} \mid \vTheta)}\big]
+  \]
+  \medskip
+  \begin{itemize}
+    \item Sample weights from $\cq{q}$ and take the average, \alert{but} we cannot differentiate through sampling
+  \end{itemize}
+  \vskip0.2cm
+  \begin{columns}[T]
+    \column{0.45\textwidth}
+      \centering
+      \textbf{Not differentiable}
+      \[ \theta_i \sim \mathcal{N}\big(\cpar{\mu_i}, \cpar{\sigma_i^2}\big) \]
+    \column{0.45\textwidth}
+      \centering
+      \textbf{Reparameterized}
+      \[ \epsilon \sim \mathcal{N}(0, 1), \qquad \theta_i = \cpar{\mu_i} + \cpar{\sigma_i}\, \epsilon \]
+  \end{columns}
+  \medskip
+  \begin{itemize}
+    \item $\epsilon$ is considered fixed, so we don't need to differentiate through any sampling
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Pyro Through the Example of a BNN}
+% ============================================================
+
+\begin{frame}{The Example Problem}
+  \begin{itemize}
+    \item Pima Indians Diabetes Database \parencite{smith1988adap} through OpenML \parencite{vanschoren2014openml}
+    \item 768 patients, eight attributes, binary target: signs of diabetes
+    \item To match the example BNN, we only consider two attributes: plasma glucose concentration and age
+  \end{itemize}
+  \vskip0.4cm
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{rrrrrrrrl}
+    \toprule
+    \textbf{preg} & \alert{\textbf{plas}} & \textbf{pres} & \textbf{skin} & \textbf{insu} & \textbf{mass} & \textbf{pedi} & \alert{\textbf{age}} & \textbf{class} \\
+    \midrule
+    6 & \alert{148} & 72 & 35 & 0   & 33.6 & 0.627 & \alert{50} & tested\_positive \\
+    1 & \alert{85}  & 66 & 29 & 0   & 26.6 & 0.351 & \alert{31} & tested\_negative \\
+    8 & \alert{183} & 64 & 0  & 0   & 23.3 & 0.672 & \alert{32} & tested\_positive \\
+    1 & \alert{89}  & 66 & 23 & 94  & 28.1 & 0.167 & \alert{21} & tested\_negative \\
+    0 & \alert{137} & 40 & 35 & 168 & 43.1 & 2.288 & \alert{33} & tested\_positive \\
+    \bottomrule
+  \end{tabular}\\
+  \medskip
+  {\tiny\color{hsluDkGray}First five of 768 rows of the Pima Indians Diabetes Database (OpenML ID 37). The two inputs of our BNN are highlighted.}
+\end{frame}
+
+\begin{frame}[fragile]{The Generative Model}
+\begin{lstlisting}
+PRIOR = dist.Normal(0.0, 1.0)
+
+def model(x, y=None):
+    weights_hidden = pyro.sample("w_h", PRIOR.expand([IN_DIM, DIM]).to_event(2))
+    weights_out = pyro.sample("w_o", PRIOR.expand([DIM, OUT_DIM]).to_event(2))
+    bias_h = pyro.sample("b_h", PRIOR.expand([DIM]).to_event(1))
+    bias_o = pyro.sample("b_o", PRIOR.expand([1]).to_event(1))
+    ...
+\end{lstlisting}
+  \vskip0.2cm
+  \begin{itemize}
+    \item We set the \cprior{prior} for the BNN parameters to a standard normal
+    \item `expand`: the prior is univariate, so we add batch dimensions for the sampling
+    \item `to_event(2)`: treat the sampled weight matrix as a single random variable (joint)
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{The Generative Model}
+\begin{lstlisting}
+def model(x, y=None):
+    ...
+    logits = forward(x, weights_hidden, weights_out, bias_h, bias_o).flatten()
+    with pyro.plate("data", x.shape[0]):
+        pyro.deterministic("p", torch.sigmoid(logits))
+        return pyro.sample("y", dist.Bernoulli(logits=logits), obs=y)
+\end{lstlisting}
+  \vskip0.2cm
+  \begin{itemize}
+    \item If an observation is given, `pyro.sample` will simply return the observation `y`
+    \item It marks this node as observed and calculates how likely the observation is
+    \item This score corresponds to the log-likelihood term of the ELBO
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The Generative Model}
+  \[
+    \text{ELBO} = \underbrace{\Eq\big[\log \clik{p(\mathbf{y} \mid \mathbf{x}, \vTheta)}\big]}_{\clik{\text{reconstruction / data fit}}}
+      - \underbrace{\KL\big(\cq{q(\vTheta)} \parallel \cprior{p(\vTheta)}\big)}_{\cprior{\text{regularisation}}}
+  \]
+  \medskip
+  \begin{itemize}
+    \item The likelihood is now $\clik{p(\mathbf{y} \mid \mathbf{x}, \vTheta)}$ instead of $\clik{p(\mathbf{x} \mid \vTheta)}$
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{The Variational Distribution}
+  \begin{columns}[T]
+    \column{0.65\textwidth}
+\begin{lstlisting}
+def guide(x, y=None):
+    w_h_loc = pyro.param("w_h_loc", torch.randn(IN_DIM, DIM))
+    w_h_scale = pyro.param("w_h_scale",
+                           torch.full((IN_DIM, DIM), 0.1),
+                           constraint=constraints.positive)
+    # same for w_o, b_h, b_o
+    pyro.sample("w_h", dist.Normal(w_h_loc, w_h_scale).to_event(2))
+    ...
+\end{lstlisting}
+    \column{0.32\textwidth}
+      \begin{itemize}
+        \item `pyro.param`: values of $\cq{q}$ that can be changed, and how to initialise them
+        \item `loc` $= \cpar{\mu}$, `scale` $= \cpar{\sigma}$
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The Variational Distribution}
+  \centering
+  \vfill
+  \includegraphics[width=\textwidth, height=0.8\textheight, keepaspectratio]{bnn_q_sample_diabetes.pdf}\\
+  {\tiny\color{hsluDkGray}Left: the learned $\cq{q}$ for the diabetes BNN, with glucose and age as inputs. Right: one sample from $\cq{q}$, which is an ordinary network.}
+  \vfill
+\end{frame}
+
+\begin{frame}[fragile]{Training with SVI}
+\begin{lstlisting}
+svi = SVI(model, guide, Adam({"lr": 0.001}), Trace_ELBO())
+for step in range(10_000):
+    loss = svi.step(x_train, y_train)
+\end{lstlisting}\bigskip
+
+  \textbf{One SVI-step in Pyro roughly translates to the following:}
+  \begin{enumerate}
+    \item Call the guide and sample an instance of the network using our current parameters
+    \item Call the model with the observed data and calculate the $-\text{ELBO}$
+    \item Calculate the gradient with respect to our parameters
+    \item Step on the parameters using a learning rate and the gradients
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Training with SVI}
+  In step 2, Pyro estimates the ELBO with a single sample $\vTheta \sim \cq{q}$:
+  \[
+    \text{ELBO} \approx \underbrace{\log \clik{p(\mathbf{y} \mid \mathbf{x}, \vTheta)}}_{\clik{\text{reconstruction / data fit}}}
+      + \underbrace{\log \cprior{p(\vTheta)} - \log \cq{q(\vTheta)}}_{\cprior{\text{negative regularisation}}}
+  \]
+  \medskip
+  \begin{itemize}
+    \item The sample calls in the model do not sample new weights: Pyro replaces them with the guide's samples of the same name
+    \item The model only scores them under the \cprior{prior}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Does It Learn?}
+\begin{lstlisting}
+predictive = Predictive(model, guide=guide, num_samples=500)(x_test_tensor, None)
+y_pred_scores = np.array([score(y_pred_p, y_test) for y_pred_p in predictive["p"]])
+
+ci_lower = np.percentile(y_pred_scores, 2.5)
+ci_upper = np.percentile(y_pred_scores, 97.5)
+mean_score = score(predictive["p"].mean(dim=0), y_test)
+\end{lstlisting}
+  \vskip0.2cm
+  \begin{itemize}
+    \item We take 500 samples from $\cq{q}$, before and after training
+    \item 95\% interval: the 2.5th and 97.5th percentiles of the scores
+    \item Point estimate: we score the mean prediction
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Does It Learn?}
+  \centering
+  \includegraphics[width=\textwidth, height=0.55\textheight, keepaspectratio]{bnn_f1_before_after.pdf}\\
+  {\tiny\color{hsluDkGray}Macro F1 of the 500 samples from $\cq{q}$ before and after training. The dashed lines show the 95\% intervals.}
+  \vskip0.2cm
+  \raggedright
+  \begin{itemize}
+    \item The 95\% intervals overlap
+    \item How often does a trained network score higher than an untrained one?
+  \end{itemize}
+  \[ P(\text{F1}_\text{after} > \text{F1}_\text{before}) \approx 0.98 \]
+\end{frame}
+
+\begin{frame}{Comparing Posterior Samples}
+  \centering
+  \includegraphics[width=0.78\textwidth]{bnn_uncertainty_grid.pdf}\\
+  {\tiny\color{hsluDkGray}Left: mean of $p$ over the glucose and age grid, with the decision boundary of the mean (thick) and of 40 samples from $\cq{q}$ (thin).
+  Right: standard deviation of $p$ over the samples from $\cq{q}$.}
+  \vskip0.2cm
+  \raggedright
+  \begin{itemize}
+    \item The uncertainty of our model increases for regions not covered by our data
+  \end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Conclusion}
+% ============================================================
+
+\begin{frame}{Conclusion}
+  \begin{itemize}
+    \item We can think of Pyro as a declarative language, similar to Prolog, that allows us to reason about uncertainty and gives us tools for inference
+    \item Exact Bayesian inference often does not work in practice: SVI with the ELBO is an alternative
+    \item A Bayesian neural network expresses the uncertainty of our model by sampling from $\cq{q}$
+    \item Bayesian inference requires more forward passes and more parameters than point estimates
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{References}
+  \printbibliography[heading=none]
+\end{frame}
+
+% ============================================================
+\end{document}

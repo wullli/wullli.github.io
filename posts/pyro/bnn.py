@@ -96,13 +96,13 @@ def evaluate(x_test, y_test):
 
 def predict_grid(scaler, x, resolution=80, num_boundaries=40):
     glucose = np.linspace(x[:, 0].min(), x[:, 0].max(), resolution)
-    insulin = np.linspace(x[:, 1].min(), x[:, 1].max(), resolution)
-    glucose_grid, insulin_grid = np.meshgrid(glucose, insulin)
-    grid = scaler.transform(np.column_stack([glucose_grid.ravel(), insulin_grid.ravel()]))
+    age = np.linspace(x[:, 1].min(), x[:, 1].max(), resolution)
+    glucose_grid, age_grid = np.meshgrid(glucose, age)
+    grid = scaler.transform(np.column_stack([glucose_grid.ravel(), age_grid.ravel()]))
 
     predictive = Predictive(model, guide=guide, num_samples=500)(torch.as_tensor(grid).float(), None)
     p = predictive["p"].numpy().reshape(-1, resolution, resolution)
-    return glucose, insulin, p.mean(axis=0), p.std(axis=0), p[:num_boundaries]
+    return glucose, age, p.mean(axis=0), p.std(axis=0), p[:num_boundaries]
 
 
 def main():
@@ -112,7 +112,7 @@ def main():
     data: list[np.ndarray]
     data = train_test_split(x, y, random_state=0, test_size=0.3)
     x_train, x_test, y_train, y_test = data
-    x_train, x_test = x_train[:, [1, 4]], x_test[:, [1, 4]]
+    x_train, x_test = x_train[:, [1, 7]], x_test[:, [1, 7]]
 
     scaler = StandardScaler()
     x_train_scaled = scaler.fit_transform(x_train)
@@ -135,9 +135,9 @@ def main():
     p_superior = (scores_after[:, None] > scores_before[None, :]).mean()
     print(f"P(after > before): {p_superior}")
 
-    glucose, insulin, p_mean, p_std, p_samples = predict_grid(scaler, np.vstack([x_train, x_test]))
+    glucose, age, p_mean, p_std, p_samples = predict_grid(scaler, np.vstack([x_train, x_test]))
     np.savez(PREDICTIVE_PATH, p_before=p_before, p_after=p_after, y_test=y_test, x_test=x_test,
-             glucose=glucose, insulin=insulin, p_mean=p_mean, p_std=p_std, p_samples=p_samples)
+             glucose=glucose, age=age, p_mean=p_mean, p_std=p_std, p_samples=p_samples)
 
 
 if __name__ == "__main__":
