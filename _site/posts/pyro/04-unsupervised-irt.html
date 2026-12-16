@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Unsupervised Item Response Models with Pyro · Probabilistic Programming &amp; Variational Inference with Pyro - Pascal Wullschleger</title>
-  <meta name="description" content="This article describes the basic implementation process of unsupervised item response theory (IRT) models for label inference.">
+  <meta name="description" content="This post describes the basic implementation process of unsupervised item response theory (IRT) models for label inference.">
   <meta name="author" content="Pascal Wullschleger">
   <link rel="canonical" href="https://wullli.github.io/posts/pyro/04-unsupervised-irt.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Unsupervised Item Response Models with Pyro · Probabilistic Programming &amp; Variational Inference with Pyro">
-  <meta property="og:description" content="This article describes the basic implementation process of unsupervised item response theory (IRT) models for label inference.">
+  <meta property="og:description" content="This post describes the basic implementation process of unsupervised item response theory (IRT) models for label inference.">
   <meta property="og:url" content="https://wullli.github.io/posts/pyro/04-unsupervised-irt.html">
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +33,7 @@
   <meta property="article:tag" content="pyro">
   <meta property="article:tag" content="item response theory">
   <meta property="article:tag" content="unsupervised learning">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Unsupervised Item Response Models with Pyro · Probabilistic Programming & Variational Inference with Pyro","description":"This article describes the basic implementation process of unsupervised item response theory (IRT) models for label inference.","image":"https://wullli.github.io/images/previews/irt_traits.png","url":"https://wullli.github.io/posts/pyro/04-unsupervised-irt.html","mainEntityOfPage":"https://wullli.github.io/posts/pyro/04-unsupervised-irt.html","datePublished":"2026-12-16","dateModified":"2026-12-16","author":{"@type":"Person","name":"Pascal Wullschleger","url":"https://wullli.github.io/"},"keywords":"pyro, item response theory, unsupervised learning","inLanguage":"en","isPartOf":{"@type":"Blog","name":"Probabilistic Programming & Variational Inference with Pyro","url":"https://wullli.github.io/posts/pyro.html"},"position":4}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Unsupervised Item Response Models with Pyro · Probabilistic Programming & Variational Inference with Pyro","description":"This post describes the basic implementation process of unsupervised item response theory (IRT) models for label inference.","image":"https://wullli.github.io/images/previews/irt_traits.png","url":"https://wullli.github.io/posts/pyro/04-unsupervised-irt.html","mainEntityOfPage":"https://wullli.github.io/posts/pyro/04-unsupervised-irt.html","datePublished":"2026-12-16","dateModified":"2026-12-16","author":{"@type":"Person","name":"Pascal Wullschleger","url":"https://wullli.github.io/"},"keywords":"pyro, item response theory, unsupervised learning","inLanguage":"en","isPartOf":{"@type":"Blog","name":"Probabilistic Programming & Variational Inference with Pyro","url":"https://wullli.github.io/posts/pyro.html"},"position":4}</script>
   <link rel="stylesheet" href="../../katex/katex.min.css">
 </head>
 <body>
@@ -68,7 +68,7 @@
   <main>
     <div class="container">
       <article class="post">
-        <div class="blog-layout toc-layout">
+        <div class="toc-layout">
           <header class="toc-head">
         <h1>Unsupervised Item Response Models with Pyro <span class="draft-badge">Draft</span></h1>
         <time class="post-date" datetime="2026-12-16">16 December 2026</time>
@@ -144,7 +144,7 @@
           </nav>
           <div class="toc-main">
         <div class="post-body">
-<p>For the last part of the series, we will have a closer look at a practical problem in ML: inferring ground truths for dataset samples given multiple <span class="m-ann">annotator</span> labels. Commonly
+<p>In this post, we will have a closer look at a practical problem in ML: inferring ground truths for dataset samples given multiple <span class="m-ann">annotator</span> labels. Commonly
 we use majority vote for this, but there are cases where this has drawbacks.</p>
 <h2 id="test-theory-versus-annotation">Test Theory versus Annotation</h2>
 <p>When collecting categorical annotations on a crowdsourcing platform, one might want to infer the true label, since a majority vote can be noisy.
@@ -212,21 +212,31 @@ PARAMS_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;irt_param
     <span class="m-item">items</span>, tasks = pd.factorize(labels[<span class="hljs-string">&quot;task&quot;</span>])
     <span class="m-ann">annotators</span>, _ = pd.factorize(labels[<span class="hljs-string">&quot;worker&quot;</span>])
     <span class="m-item">gt_items</span> = pd.Index(tasks).get_indexer(true_labels.index)
-    <span class="hljs-keyword">return</span> <span class="m-item">items</span>, <span class="m-ann">annotators</span>, labels[<span class="hljs-string">&quot;label&quot;</span>].to_numpy(), <span class="m-item">gt_items</span>, true_labels.to_numpy()
+    <span class="hljs-keyword">return</span> (
+        <span class="m-item">items</span>,
+        <span class="m-ann">annotators</span>,
+        labels[<span class="hljs-string">&quot;label&quot;</span>].to_numpy(),
+        <span class="m-item">gt_items</span>,
+        true_labels.to_numpy(),
+    )
 </code></pre><p>Because of how Pyro averages over the unknown true labels, which we explain later, we need the annotations in rectangular tensors. The code below handles this.
 In case we have fewer annotations for a particular item than our matrix allows, we pad with 0 and mask padded values in calculations of e.g., likelihoods.</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">to_dense</span>(<span class="hljs-params"><span class="m-item">items</span>: np.ndarray, <span class="m-ann">annotators</span>: np.ndarray, labels: np.ndarray</span>):
     order = np.argsort(<span class="m-item">items</span>, kind=<span class="hljs-string">&quot;stable&quot;</span>)
     <span class="m-item">sorted_items</span> = <span class="m-item">items</span>[order]
     counts = np.bincount(<span class="m-item">sorted_items</span>)
-    slots = np.arange(<span class="hljs-built_in">len</span>(<span class="m-item">items</span>)) - np.repeat(np.cumsum(counts) - counts, counts)
+    slots = np.arange(<span class="hljs-built_in">len</span>(<span class="m-item">items</span>)) - np.repeat(
+        np.cumsum(counts) - counts, counts
+    )
     shape = (<span class="hljs-built_in">len</span>(counts), counts.<span class="hljs-built_in">max</span>())
 
     label_matrix = torch.zeros(shape)
     <span class="m-ann">annotator_matrix</span> = torch.zeros(shape, dtype=torch.long)
     mask = torch.zeros(shape, dtype=torch.<span class="hljs-built_in">bool</span>)
     label_matrix[<span class="m-item">sorted_items</span>, slots] = torch.as_tensor(labels[order]).<span class="hljs-built_in">float</span>()
-    <span class="m-ann">annotator_matrix</span>[<span class="m-item">sorted_items</span>, slots] = torch.as_tensor(<span class="m-ann">annotators</span>[order]).long()
+    <span class="m-ann">annotator_matrix</span>[<span class="m-item">sorted_items</span>, slots] = torch.as_tensor(
+        <span class="m-ann">annotators</span>[order]
+    ).long()
     mask[<span class="m-item">sorted_items</span>, slots] = <span class="hljs-literal">True</span>
     <span class="hljs-keyword">return</span> <span class="m-ann">annotator_matrix</span>, label_matrix, mask
 </code></pre><p>The label matrix lists the annotator votes for an item, while the annotator matrix identifies the annotators.
@@ -256,18 +266,39 @@ The standard form keeps the well-established IRT interpretations.</p>
 <p><img src="../../images/irt_graphical_model.svg" alt="Graphical model of the unsupervised 2PL IRT model: the label l_ij of annotator j for item i depends on the item&#39;s discrimination a_i, difficulty beta_i and true label z_i, and on the annotator&#39;s ability theta_j"></p>
 <p>We can define this model in Pyro as follows:</p>
 <pre><code class="hljs language-python"><span class="hljs-meta">@config_enumerate</span>
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">model</span>(<span class="hljs-params"><span class="m-ann">annotator_matrix</span>: torch.Tensor, label_matrix: torch.Tensor, mask: torch.Tensor, <span class="m-ann">n_annotators</span>: <span class="hljs-built_in">int</span></span>):
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">model</span>(<span class="hljs-params">
+    <span class="m-ann">annotator_matrix</span>: torch.Tensor,
+    label_matrix: torch.Tensor,
+    mask: torch.Tensor,
+    <span class="m-ann">n_annotators</span>: <span class="hljs-built_in">int</span>,
+</span>):
     <span class="m-item">n_items</span>, n_slots = label_matrix.shape
-    <span class="m-diff">difficulties</span> = pyro.sample(<span class="hljs-string">&quot;<span class="m-diff">beta</span>&quot;</span>, STANDARD_NORMAL.expand([<span class="m-item">n_items</span>]).to_event(<span class="hljs-number">1</span>))
-    <span class="m-disc">discriminations</span> = pyro.sample(<span class="hljs-string">&quot;<span class="m-disc">a</span>&quot;</span>, dist.LogNormal(<span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>).expand([<span class="m-item">n_items</span>]).to_event(<span class="hljs-number">1</span>))
-    <span class="m-abil">abilities</span> = pyro.sample(<span class="hljs-string">&quot;<span class="m-abil">theta</span>&quot;</span>, STANDARD_NORMAL.expand([<span class="m-ann">n_annotators</span>]).to_event(<span class="hljs-number">1</span>))
+    <span class="m-diff">difficulties</span> = pyro.sample(
+        <span class="hljs-string">&quot;<span class="m-diff">beta</span>&quot;</span>, STANDARD_NORMAL.expand([<span class="m-item">n_items</span>]).to_event(<span class="hljs-number">1</span>)
+    )
+    <span class="m-disc">discriminations</span> = pyro.sample(
+        <span class="hljs-string">&quot;<span class="m-disc">a</span>&quot;</span>, dist.LogNormal(<span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>).expand([<span class="m-item">n_items</span>]).to_event(<span class="hljs-number">1</span>)
+    )
+    <span class="m-abil">abilities</span> = pyro.sample(
+        <span class="hljs-string">&quot;<span class="m-abil">theta</span>&quot;</span>, STANDARD_NORMAL.expand([<span class="m-ann">n_annotators</span>]).to_event(<span class="hljs-number">1</span>)
+    )
 
     <span class="hljs-keyword">with</span> pyro.plate(<span class="hljs-string">&quot;<span class="m-item">items</span>&quot;</span>, <span class="m-item">n_items</span>, dim=-<span class="hljs-number">2</span>):
         latent_labels = pyro.sample(<span class="hljs-string">&quot;z&quot;</span>, dist.Bernoulli(<span class="hljs-number">0.5</span>))
         <span class="hljs-keyword">with</span> pyro.plate(<span class="hljs-string">&quot;slots&quot;</span>, n_slots, dim=-<span class="hljs-number">1</span>):
-            p_correct = torch.sigmoid(<span class="m-disc">discriminations</span>[:, <span class="hljs-literal">None</span>] * (<span class="m-abil">abilities</span>[<span class="m-ann">annotator_matrix</span>] - <span class="m-diff">difficulties</span>[:, <span class="hljs-literal">None</span>]))
-            label_probs = p_correct * latent_labels + (<span class="hljs-number">1</span> - p_correct) * (<span class="hljs-number">1</span> - latent_labels)
-            pyro.sample(<span class="hljs-string">&quot;l&quot;</span>, dist.Bernoulli(probs=label_probs).mask(mask), obs=label_matrix)
+            p_correct = torch.sigmoid(
+                <span class="m-disc">discriminations</span>[:, <span class="hljs-literal">None</span>]
+                * (<span class="m-abil">abilities</span>[<span class="m-ann">annotator_matrix</span>] - <span class="m-diff">difficulties</span>[:, <span class="hljs-literal">None</span>])
+            )
+            label_probs = (
+                p_correct * latent_labels
+                + (<span class="hljs-number">1</span> - p_correct) * (<span class="hljs-number">1</span> - latent_labels)
+            )
+            pyro.sample(
+                <span class="hljs-string">&quot;l&quot;</span>,
+                dist.Bernoulli(probs=label_probs).mask(mask),
+                obs=label_matrix,
+            )
 </code></pre><p>Note that we expand the prior for difficulties and discriminations to the number of items, since each item has a separate value. 
 The same goes for abilities and the number of annotators. </p>
 <p>The <code>pyro.plate</code> is easiest to understand when looking at the graphical model from earlier.
@@ -277,20 +308,43 @@ which are independent given <span class="katex"><span class="katex-mathml"><math
 <h3>The Variational Distribution</h3>
 <p>In this example we define all traits as independent normal distributions (except discrimination), where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi></mrow><annotation encoding="application/x-tex">\mu</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi></mrow><annotation encoding="application/x-tex">\sigma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">σ</span></span></span></span> are learned Pyro parameters.
 Since discrimination cannot be negative (this would flip the meaning of abilities and Betas), we use a Log-normal distribution instead.</p>
-<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">guide</span>(<span class="hljs-params"><span class="m-ann">annotator_matrix</span>: torch.Tensor, label_matrix: torch.Tensor, mask: torch.Tensor, <span class="m-ann">n_annotators</span>: <span class="hljs-built_in">int</span></span>):
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">guide</span>(<span class="hljs-params">
+    <span class="m-ann">annotator_matrix</span>: torch.Tensor,
+    label_matrix: torch.Tensor,
+    mask: torch.Tensor,
+    <span class="m-ann">n_annotators</span>: <span class="hljs-built_in">int</span>,
+</span>):
     <span class="m-item">n_items</span> = label_matrix.shape[<span class="hljs-number">0</span>]
     <span class="m-diff">difficulties_loc</span> = pyro.param(<span class="hljs-string">&quot;<span class="m-diff">beta_loc</span>&quot;</span>, torch.zeros(<span class="m-item">n_items</span>))
-    <span class="m-diff">difficulties_scale</span> = pyro.param(<span class="hljs-string">&quot;<span class="m-diff">beta_scale</span>&quot;</span>, torch.full((<span class="m-item">n_items</span>,), <span class="hljs-number">1.0</span>), constraint=constraints.positive)
+    <span class="m-diff">difficulties_scale</span> = pyro.param(
+        <span class="hljs-string">&quot;<span class="m-diff">beta_scale</span>&quot;</span>, torch.full((<span class="m-item">n_items</span>,), <span class="hljs-number">1.0</span>),
+        constraint=constraints.positive,
+    )
 
     <span class="m-disc">discriminations_loc</span> = pyro.param(<span class="hljs-string">&quot;<span class="m-disc">a_loc</span>&quot;</span>, torch.zeros(<span class="m-item">n_items</span>))
-    <span class="m-disc">discriminations_scale</span> = pyro.param(<span class="hljs-string">&quot;<span class="m-disc">a_scale</span>&quot;</span>, torch.full((<span class="m-item">n_items</span>,), <span class="hljs-number">1.0</span>), constraint=constraints.positive)
+    <span class="m-disc">discriminations_scale</span> = pyro.param(
+        <span class="hljs-string">&quot;<span class="m-disc">a_scale</span>&quot;</span>, torch.full((<span class="m-item">n_items</span>,), <span class="hljs-number">1.0</span>),
+        constraint=constraints.positive,
+    )
 
     <span class="m-abil">abilities_loc</span> = pyro.param(<span class="hljs-string">&quot;<span class="m-abil">theta_loc</span>&quot;</span>, torch.ones(<span class="m-ann">n_annotators</span>))
-    <span class="m-abil">abilities_scale</span> = pyro.param(<span class="hljs-string">&quot;<span class="m-abil">theta_scale</span>&quot;</span>, torch.full((<span class="m-ann">n_annotators</span>,), <span class="hljs-number">1.0</span>), constraint=constraints.positive)
+    <span class="m-abil">abilities_scale</span> = pyro.param(
+        <span class="hljs-string">&quot;<span class="m-abil">theta_scale</span>&quot;</span>, torch.full((<span class="m-ann">n_annotators</span>,), <span class="hljs-number">1.0</span>),
+        constraint=constraints.positive,
+    )
 
-    pyro.sample(<span class="hljs-string">&quot;<span class="m-diff">beta</span>&quot;</span>, dist.Normal(<span class="m-diff">difficulties_loc</span>, <span class="m-diff">difficulties_scale</span>).to_event(<span class="hljs-number">1</span>))
-    pyro.sample(<span class="hljs-string">&quot;<span class="m-disc">a</span>&quot;</span>, dist.LogNormal(<span class="m-disc">discriminations_loc</span>, <span class="m-disc">discriminations_scale</span>).to_event(<span class="hljs-number">1</span>))
-    pyro.sample(<span class="hljs-string">&quot;<span class="m-abil">theta</span>&quot;</span>, dist.Normal(<span class="m-abil">abilities_loc</span>, <span class="m-abil">abilities_scale</span>).to_event(<span class="hljs-number">1</span>))
+    pyro.sample(
+        <span class="hljs-string">&quot;<span class="m-diff">beta</span>&quot;</span>,
+        dist.Normal(<span class="m-diff">difficulties_loc</span>, <span class="m-diff">difficulties_scale</span>).to_event(<span class="hljs-number">1</span>),
+    )
+    pyro.sample(
+        <span class="hljs-string">&quot;<span class="m-disc">a</span>&quot;</span>,
+        dist.LogNormal(<span class="m-disc">discriminations_loc</span>, <span class="m-disc">discriminations_scale</span>).to_event(<span class="hljs-number">1</span>),
+    )
+    pyro.sample(
+        <span class="hljs-string">&quot;<span class="m-abil">theta</span>&quot;</span>,
+        dist.Normal(<span class="m-abil">abilities_loc</span>, <span class="m-abil">abilities_scale</span>).to_event(<span class="hljs-number">1</span>),
+    )
 </code></pre><h2 id="training-with-svi">Training with SVI</h2>
 <p>Training with SVI is similar to the BNN example, except that our observed data is the annotator and label matrices. 
 In principle we could sample <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">z_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> by adding it to the guide, however, since there are only 2 possible values (0 and 1), 
@@ -299,7 +353,9 @@ To decide what to average over, we use the <code>@config_enumerate</code> decora
 This will average likelihoods over possible <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">z_i</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>, since it&#39;s the only enumerable value (Bernoulli) that is not observed.
 In order for Pyro to do this automatically, the labels of each item need their own dimension, so that it can combine them per item before averaging. This is why we defined matrices for the data with <code>to_dense</code> before.</p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">fit</span>(<span class="hljs-params"><span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span></span>):
-    svi = SVI(model, guide, Adam({<span class="hljs-string">&quot;lr&quot;</span>: <span class="hljs-number">0.05</span>}), TraceEnum_ELBO(max_plate_nesting=<span class="hljs-number">2</span>))
+    svi = SVI(
+        model, guide, Adam({<span class="hljs-string">&quot;lr&quot;</span>: <span class="hljs-number">0.05</span>}), TraceEnum_ELBO(max_plate_nesting=<span class="hljs-number">2</span>)
+    )
     <span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1_000</span>):
         loss = svi.step(<span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>)
 
@@ -314,11 +370,17 @@ In order for Pyro to do this automatically, the labels of each item need their o
 <li>Take the product with the prior and normalize by the total so that both values sum to 1.</li>
 <li>Repeat this for multiple samples and take the mean.</li>
 </ol>
-<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">posterior_label_probs</span>(<span class="hljs-params"><span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>, num_samples: <span class="hljs-built_in">int</span> = <span class="hljs-number">100</span></span>):
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">posterior_label_probs</span>(<span class="hljs-params">
+    <span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>, num_samples: <span class="hljs-built_in">int</span> = <span class="hljs-number">100</span>
+</span>):
     elbo = TraceEnum_ELBO(max_plate_nesting=<span class="hljs-number">2</span>)
     <span class="hljs-keyword">with</span> torch.no_grad():
-        probs = [elbo.compute_marginals(model, guide, <span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>)[<span class="hljs-string">&quot;z&quot;</span>].probs
-                 <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(num_samples)]
+        probs = [
+            elbo.compute_marginals(
+                model, guide, <span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>
+            )[<span class="hljs-string">&quot;z&quot;</span>].probs
+            <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(num_samples)
+        ]
     <span class="hljs-keyword">return</span> torch.stack(probs).mean(<span class="hljs-number">0</span>).squeeze(-<span class="hljs-number">1</span>).numpy()
 </code></pre><h2 id="does-it-work">Does It Work?</h2>
 <p>Like in the BNN example, we calculate F1 score using sklearn, but this time we calculate the score of our estimate of the label against the true known label that we did not use in the model fit. In practice we do not know the true label of course.</p>
@@ -327,7 +389,9 @@ In order for Pyro to do this automatically, the labels of each item need their o
     <span class="hljs-keyword">return</span> f1_score(y_true, y_pred, average=<span class="hljs-string">&quot;macro&quot;</span>)
 
 
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">label_probs: np.ndarray, <span class="m-item">gt_items</span>: np.ndarray, gt_labels: np.ndarray</span>):
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">
+    label_probs: np.ndarray, <span class="m-item">gt_items</span>: np.ndarray, gt_labels: np.ndarray
+</span>):
     y_pred = (label_probs[<span class="m-item">gt_items</span>] &gt; <span class="hljs-number">0.5</span>).astype(<span class="hljs-built_in">int</span>)
     <span class="hljs-keyword">return</span> score(y_pred, gt_labels)
 </code></pre><h3>Baselines</h3>
@@ -340,7 +404,12 @@ In order for Pyro to do this automatically, the labels of each item need their o
     <span class="hljs-keyword">return</span> np.random.default_rng(seed).random(<span class="m-item">n_items</span>)
 </code></pre><h3>Exporting the Parameters</h3>
 <p>We might also want to investigate the traits that our model came up with. We can export them from the Pyro parameter store as follows.</p>
-<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">export</span>(<span class="hljs-params">label_probs: np.ndarray, vote_shares: np.ndarray, <span class="m-item">gt_items</span>: np.ndarray, gt_labels: np.ndarray</span>):
+<pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">export</span>(<span class="hljs-params">
+    label_probs: np.ndarray,
+    vote_shares: np.ndarray,
+    <span class="m-item">gt_items</span>: np.ndarray,
+    gt_labels: np.ndarray,
+</span>):
     param_store = pyro.get_param_store()
     params = {
         <span class="hljs-string">&quot;<span class="m-disc">discriminations_loc</span>&quot;</span>: param_store[<span class="hljs-string">&quot;<span class="m-disc">a_loc</span>&quot;</span>],
@@ -350,8 +419,15 @@ In order for Pyro to do this automatically, the labels of each item need their o
         <span class="hljs-string">&quot;<span class="m-abil">abilities_loc</span>&quot;</span>: param_store[<span class="hljs-string">&quot;<span class="m-abil">theta_loc</span>&quot;</span>],
         <span class="hljs-string">&quot;<span class="m-abil">abilities_scale</span>&quot;</span>: param_store[<span class="hljs-string">&quot;<span class="m-abil">theta_scale</span>&quot;</span>],
     }
-    params = {name: value.detach().cpu().numpy() <span class="hljs-keyword">for</span> name, value <span class="hljs-keyword">in</span> params.items()}
-    params |= {<span class="hljs-string">&quot;label_probs&quot;</span>: label_probs, <span class="hljs-string">&quot;vote_shares&quot;</span>: vote_shares, <span class="hljs-string">&quot;<span class="m-item">gt_items</span>&quot;</span>: <span class="m-item">gt_items</span>, <span class="hljs-string">&quot;gt_labels&quot;</span>: gt_labels}
+    params = {
+        name: value.detach().cpu().numpy() <span class="hljs-keyword">for</span> name, value <span class="hljs-keyword">in</span> params.items()
+    }
+    params |= {
+        <span class="hljs-string">&quot;label_probs&quot;</span>: label_probs,
+        <span class="hljs-string">&quot;vote_shares&quot;</span>: vote_shares,
+        <span class="hljs-string">&quot;<span class="m-item">gt_items</span>&quot;</span>: <span class="m-item">gt_items</span>,
+        <span class="hljs-string">&quot;gt_labels&quot;</span>: gt_labels,
+    }
     np.savez(PARAMS_PATH, **params)
     <span class="hljs-keyword">return</span> params
 </code></pre><h3>Putting It Together</h3>
@@ -367,8 +443,11 @@ In order for Pyro to do this automatically, the labels of each item need their o
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():
     pyro.set_rng_seed(<span class="hljs-number">0</span>)
     <span class="m-item">items</span>, <span class="m-ann">annotators</span>, labels, <span class="m-item">gt_items</span>, gt_labels = load_relevance()
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">len</span>(labels)}</span> labels of <span class="hljs-subst">{<span class="m-item">items</span>.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>}</span> items by <span class="hljs-subst">{<span class="m-ann">annotators</span>.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>}</span> annotators, &quot;</span>
-          <span class="hljs-string">f&quot;ground truth for <span class="hljs-subst">{<span class="hljs-built_in">len</span>(<span class="m-item">gt_items</span>)}</span> items&quot;</span>)
+    <span class="hljs-built_in">print</span>(
+        <span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">len</span>(labels)}</span> labels of <span class="hljs-subst">{<span class="m-item">items</span>.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>}</span> items &quot;</span>
+        <span class="hljs-string">f&quot;by <span class="hljs-subst">{<span class="m-ann">annotators</span>.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>}</span> annotators, &quot;</span>
+        <span class="hljs-string">f&quot;ground truth for <span class="hljs-subst">{<span class="hljs-built_in">len</span>(<span class="m-item">gt_items</span>)}</span> items&quot;</span>
+    )
 
     <span class="m-ann">annotator_matrix</span>, label_matrix, mask = to_dense(<span class="m-item">items</span>, <span class="m-ann">annotators</span>, labels)
     <span class="m-ann">n_annotators</span> = <span class="m-ann">annotators</span>.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>
@@ -376,11 +455,21 @@ In order for Pyro to do this automatically, the labels of each item need their o
     pyro.clear_param_store()
     fit(<span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>)
 
-    label_probs = posterior_label_probs(<span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>)
-    params = export(label_probs, majority_vote(<span class="m-item">items</span>, labels), <span class="m-item">gt_items</span>, gt_labels)
+    label_probs = posterior_label_probs(
+        <span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>
+    )
+    params = export(
+        label_probs, majority_vote(<span class="m-item">items</span>, labels), <span class="m-item">gt_items</span>, gt_labels
+    )
     <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score: <span class="hljs-subst">{evaluate(params[<span class="hljs-string">&#x27;label_probs&#x27;</span>], <span class="m-item">gt_items</span>, gt_labels)}</span>&quot;</span>)
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Majority vote F1 score: <span class="hljs-subst">{evaluate(params[<span class="hljs-string">&#x27;vote_shares&#x27;</span>], <span class="m-item">gt_items</span>, gt_labels)}</span>&quot;</span>)
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Chance F1 score: <span class="hljs-subst">{evaluate(chance(<span class="m-item">items</span>.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>), <span class="m-item">gt_items</span>, gt_labels)}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(
+        <span class="hljs-string">&quot;Majority vote F1 score: &quot;</span>
+        <span class="hljs-string">f&quot;<span class="hljs-subst">{evaluate(params[<span class="hljs-string">&#x27;vote_shares&#x27;</span>], <span class="m-item">gt_items</span>, gt_labels)}</span>&quot;</span>
+    )
+    <span class="hljs-built_in">print</span>(
+        <span class="hljs-string">&quot;Chance F1 score: &quot;</span>
+        <span class="hljs-string">f&quot;<span class="hljs-subst">{evaluate(chance(<span class="m-item">items</span>.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>), <span class="m-item">gt_items</span>, gt_labels)}</span>&quot;</span>
+    )
 </code></pre><h3>The Learned Traits</h3>
 <p>A violin plot of the latent trait is shown below. It reveals that most annotators have an ability above zero, which means they are expected to answer 
 an annotation task with average difficulty (0) correctly more than 50% of the time.</p>
@@ -392,14 +481,14 @@ an annotation task with average difficulty (0) correctly more than 50% of the ti
 <p>The figure below shows 2k bootstrapped F1 scores by sampling from the items with replacement. We can clearly see that the IRT model outperforms majority vote on this dataset as indicated (for example) by the small overlap of the two distributions and distance between the 95% CIs.</p>
 <p><img src="../../images/irt_f1_bootstrap.svg" alt="Macro F1 of the IRT model and the majority vote on 2,000 bootstrap resamples of the items with ground truth. The thick lines show the F1 on all items, the dashed lines the 95% intervals."></p>
 <h2 id="conclusion">Conclusion</h2>
-<p>In this part, we implemented another example of a Bayesian model using SVI in which we performed label-inference and enumerated over a Bernoulli variable.
+<p>In this post, we implemented another example of a Bayesian model using SVI in which we performed label-inference and enumerated over a Bernoulli variable.
 We have shown that on this dataset, we can achieve better estimates of the ground truth from annotations than a simple majority vote by
 using an unsupervised variant of an IRT model.</p>
 <p>Note that the implementation in our preprint differs from the one shown here. The true label <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">z_{\citem{i}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="enclosing m-item mtight"><span class="mord mathnormal mtight">i</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is still discrete, but instead of enumerating it during SVI, we alternate between two steps:
 we compute a soft estimate <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>z</mi><mo>^</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\hat{z}_{\citem{i}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="enclosing m-item mtight"><span class="mord mathnormal mtight">i</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>, the posterior probability of each class given the current traits, and then take an SVI step on the traits given <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>z</mi><mo>^</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\hat{z}_{\citem{i}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="enclosing m-item mtight"><span class="mord mathnormal mtight">i</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>.
 We do not infer <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>z</mi><mo>^</mo></mover><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\hat{z}_{\citem{i}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord katex-accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="enclosing m-item mtight"><span class="mord mathnormal mtight">i</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> with SVI as well, because it would then need its own prior, which turned out to have a large influence on the calibration of the inferred labels. For details, consult the preprint.</p>
 <h3>Complete Code</h3>
-<div class="code-fold"><details class="code-collapse"><summary>Show code (143 lines)</summary><details><summary>12 import lines</summary><pre><code class="hljs language-python"><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
+<div class="code-fold"><details class="code-collapse"><summary>Show code (232 lines)</summary><details><summary>12 import lines</summary><pre><code class="hljs language-python"><span class="hljs-keyword">from</span> pathlib <span class="hljs-keyword">import</span> Path
 
 <span class="hljs-keyword">import</span> numpy <span class="hljs-keyword">as</span> np
 <span class="hljs-keyword">import</span> pandas <span class="hljs-keyword">as</span> pd
@@ -420,58 +509,114 @@ PARAMS_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;irt_param
     <span class="m-item">items</span>, tasks = pd.factorize(labels[<span class="hljs-string">&quot;task&quot;</span>])
     <span class="m-ann">annotators</span>, _ = pd.factorize(labels[<span class="hljs-string">&quot;worker&quot;</span>])
     <span class="m-item">gt_items</span> = pd.Index(tasks).get_indexer(true_labels.index)
-    <span class="hljs-keyword">return</span> <span class="m-item">items</span>, <span class="m-ann">annotators</span>, labels[<span class="hljs-string">&quot;label&quot;</span>].to_numpy(), <span class="m-item">gt_items</span>, true_labels.to_numpy()
+    <span class="hljs-keyword">return</span> (
+        <span class="m-item">items</span>,
+        <span class="m-ann">annotators</span>,
+        labels[<span class="hljs-string">&quot;label&quot;</span>].to_numpy(),
+        <span class="m-item">gt_items</span>,
+        true_labels.to_numpy(),
+    )
 
 
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">to_dense</span>(<span class="hljs-params"><span class="m-item">items</span>: np.ndarray, <span class="m-ann">annotators</span>: np.ndarray, labels: np.ndarray</span>):
     order = np.argsort(<span class="m-item">items</span>, kind=<span class="hljs-string">&quot;stable&quot;</span>)
     <span class="m-item">sorted_items</span> = <span class="m-item">items</span>[order]
     counts = np.bincount(<span class="m-item">sorted_items</span>)
-    slots = np.arange(<span class="hljs-built_in">len</span>(<span class="m-item">items</span>)) - np.repeat(np.cumsum(counts) - counts, counts)
+    slots = np.arange(<span class="hljs-built_in">len</span>(<span class="m-item">items</span>)) - np.repeat(
+        np.cumsum(counts) - counts, counts
+    )
     shape = (<span class="hljs-built_in">len</span>(counts), counts.<span class="hljs-built_in">max</span>())
 
     label_matrix = torch.zeros(shape)
     <span class="m-ann">annotator_matrix</span> = torch.zeros(shape, dtype=torch.long)
     mask = torch.zeros(shape, dtype=torch.<span class="hljs-built_in">bool</span>)
     label_matrix[<span class="m-item">sorted_items</span>, slots] = torch.as_tensor(labels[order]).<span class="hljs-built_in">float</span>()
-    <span class="m-ann">annotator_matrix</span>[<span class="m-item">sorted_items</span>, slots] = torch.as_tensor(<span class="m-ann">annotators</span>[order]).long()
+    <span class="m-ann">annotator_matrix</span>[<span class="m-item">sorted_items</span>, slots] = torch.as_tensor(
+        <span class="m-ann">annotators</span>[order]
+    ).long()
     mask[<span class="m-item">sorted_items</span>, slots] = <span class="hljs-literal">True</span>
     <span class="hljs-keyword">return</span> <span class="m-ann">annotator_matrix</span>, label_matrix, mask
 
 
 <span class="hljs-meta">@config_enumerate</span>
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">model</span>(<span class="hljs-params"><span class="m-ann">annotator_matrix</span>: torch.Tensor, label_matrix: torch.Tensor, mask: torch.Tensor, <span class="m-ann">n_annotators</span>: <span class="hljs-built_in">int</span></span>):
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">model</span>(<span class="hljs-params">
+    <span class="m-ann">annotator_matrix</span>: torch.Tensor,
+    label_matrix: torch.Tensor,
+    mask: torch.Tensor,
+    <span class="m-ann">n_annotators</span>: <span class="hljs-built_in">int</span>,
+</span>):
     <span class="m-item">n_items</span>, n_slots = label_matrix.shape
-    <span class="m-diff">difficulties</span> = pyro.sample(<span class="hljs-string">&quot;<span class="m-diff">beta</span>&quot;</span>, STANDARD_NORMAL.expand([<span class="m-item">n_items</span>]).to_event(<span class="hljs-number">1</span>))
-    <span class="m-disc">discriminations</span> = pyro.sample(<span class="hljs-string">&quot;<span class="m-disc">a</span>&quot;</span>, dist.LogNormal(<span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>).expand([<span class="m-item">n_items</span>]).to_event(<span class="hljs-number">1</span>))
-    <span class="m-abil">abilities</span> = pyro.sample(<span class="hljs-string">&quot;<span class="m-abil">theta</span>&quot;</span>, STANDARD_NORMAL.expand([<span class="m-ann">n_annotators</span>]).to_event(<span class="hljs-number">1</span>))
+    <span class="m-diff">difficulties</span> = pyro.sample(
+        <span class="hljs-string">&quot;<span class="m-diff">beta</span>&quot;</span>, STANDARD_NORMAL.expand([<span class="m-item">n_items</span>]).to_event(<span class="hljs-number">1</span>)
+    )
+    <span class="m-disc">discriminations</span> = pyro.sample(
+        <span class="hljs-string">&quot;<span class="m-disc">a</span>&quot;</span>, dist.LogNormal(<span class="hljs-number">0.0</span>, <span class="hljs-number">1.0</span>).expand([<span class="m-item">n_items</span>]).to_event(<span class="hljs-number">1</span>)
+    )
+    <span class="m-abil">abilities</span> = pyro.sample(
+        <span class="hljs-string">&quot;<span class="m-abil">theta</span>&quot;</span>, STANDARD_NORMAL.expand([<span class="m-ann">n_annotators</span>]).to_event(<span class="hljs-number">1</span>)
+    )
 
     <span class="hljs-keyword">with</span> pyro.plate(<span class="hljs-string">&quot;<span class="m-item">items</span>&quot;</span>, <span class="m-item">n_items</span>, dim=-<span class="hljs-number">2</span>):
         latent_labels = pyro.sample(<span class="hljs-string">&quot;z&quot;</span>, dist.Bernoulli(<span class="hljs-number">0.5</span>))
         <span class="hljs-keyword">with</span> pyro.plate(<span class="hljs-string">&quot;slots&quot;</span>, n_slots, dim=-<span class="hljs-number">1</span>):
-            p_correct = torch.sigmoid(<span class="m-disc">discriminations</span>[:, <span class="hljs-literal">None</span>] * (<span class="m-abil">abilities</span>[<span class="m-ann">annotator_matrix</span>] - <span class="m-diff">difficulties</span>[:, <span class="hljs-literal">None</span>]))
-            label_probs = p_correct * latent_labels + (<span class="hljs-number">1</span> - p_correct) * (<span class="hljs-number">1</span> - latent_labels)
-            pyro.sample(<span class="hljs-string">&quot;l&quot;</span>, dist.Bernoulli(probs=label_probs).mask(mask), obs=label_matrix)
+            p_correct = torch.sigmoid(
+                <span class="m-disc">discriminations</span>[:, <span class="hljs-literal">None</span>]
+                * (<span class="m-abil">abilities</span>[<span class="m-ann">annotator_matrix</span>] - <span class="m-diff">difficulties</span>[:, <span class="hljs-literal">None</span>])
+            )
+            label_probs = (
+                p_correct * latent_labels
+                + (<span class="hljs-number">1</span> - p_correct) * (<span class="hljs-number">1</span> - latent_labels)
+            )
+            pyro.sample(
+                <span class="hljs-string">&quot;l&quot;</span>,
+                dist.Bernoulli(probs=label_probs).mask(mask),
+                obs=label_matrix,
+            )
 
 
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">guide</span>(<span class="hljs-params"><span class="m-ann">annotator_matrix</span>: torch.Tensor, label_matrix: torch.Tensor, mask: torch.Tensor, <span class="m-ann">n_annotators</span>: <span class="hljs-built_in">int</span></span>):
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">guide</span>(<span class="hljs-params">
+    <span class="m-ann">annotator_matrix</span>: torch.Tensor,
+    label_matrix: torch.Tensor,
+    mask: torch.Tensor,
+    <span class="m-ann">n_annotators</span>: <span class="hljs-built_in">int</span>,
+</span>):
     <span class="m-item">n_items</span> = label_matrix.shape[<span class="hljs-number">0</span>]
     <span class="m-diff">difficulties_loc</span> = pyro.param(<span class="hljs-string">&quot;<span class="m-diff">beta_loc</span>&quot;</span>, torch.zeros(<span class="m-item">n_items</span>))
-    <span class="m-diff">difficulties_scale</span> = pyro.param(<span class="hljs-string">&quot;<span class="m-diff">beta_scale</span>&quot;</span>, torch.full((<span class="m-item">n_items</span>,), <span class="hljs-number">1.0</span>), constraint=constraints.positive)
+    <span class="m-diff">difficulties_scale</span> = pyro.param(
+        <span class="hljs-string">&quot;<span class="m-diff">beta_scale</span>&quot;</span>, torch.full((<span class="m-item">n_items</span>,), <span class="hljs-number">1.0</span>),
+        constraint=constraints.positive,
+    )
 
     <span class="m-disc">discriminations_loc</span> = pyro.param(<span class="hljs-string">&quot;<span class="m-disc">a_loc</span>&quot;</span>, torch.zeros(<span class="m-item">n_items</span>))
-    <span class="m-disc">discriminations_scale</span> = pyro.param(<span class="hljs-string">&quot;<span class="m-disc">a_scale</span>&quot;</span>, torch.full((<span class="m-item">n_items</span>,), <span class="hljs-number">1.0</span>), constraint=constraints.positive)
+    <span class="m-disc">discriminations_scale</span> = pyro.param(
+        <span class="hljs-string">&quot;<span class="m-disc">a_scale</span>&quot;</span>, torch.full((<span class="m-item">n_items</span>,), <span class="hljs-number">1.0</span>),
+        constraint=constraints.positive,
+    )
 
     <span class="m-abil">abilities_loc</span> = pyro.param(<span class="hljs-string">&quot;<span class="m-abil">theta_loc</span>&quot;</span>, torch.ones(<span class="m-ann">n_annotators</span>))
-    <span class="m-abil">abilities_scale</span> = pyro.param(<span class="hljs-string">&quot;<span class="m-abil">theta_scale</span>&quot;</span>, torch.full((<span class="m-ann">n_annotators</span>,), <span class="hljs-number">1.0</span>), constraint=constraints.positive)
+    <span class="m-abil">abilities_scale</span> = pyro.param(
+        <span class="hljs-string">&quot;<span class="m-abil">theta_scale</span>&quot;</span>, torch.full((<span class="m-ann">n_annotators</span>,), <span class="hljs-number">1.0</span>),
+        constraint=constraints.positive,
+    )
 
-    pyro.sample(<span class="hljs-string">&quot;<span class="m-diff">beta</span>&quot;</span>, dist.Normal(<span class="m-diff">difficulties_loc</span>, <span class="m-diff">difficulties_scale</span>).to_event(<span class="hljs-number">1</span>))
-    pyro.sample(<span class="hljs-string">&quot;<span class="m-disc">a</span>&quot;</span>, dist.LogNormal(<span class="m-disc">discriminations_loc</span>, <span class="m-disc">discriminations_scale</span>).to_event(<span class="hljs-number">1</span>))
-    pyro.sample(<span class="hljs-string">&quot;<span class="m-abil">theta</span>&quot;</span>, dist.Normal(<span class="m-abil">abilities_loc</span>, <span class="m-abil">abilities_scale</span>).to_event(<span class="hljs-number">1</span>))
+    pyro.sample(
+        <span class="hljs-string">&quot;<span class="m-diff">beta</span>&quot;</span>,
+        dist.Normal(<span class="m-diff">difficulties_loc</span>, <span class="m-diff">difficulties_scale</span>).to_event(<span class="hljs-number">1</span>),
+    )
+    pyro.sample(
+        <span class="hljs-string">&quot;<span class="m-disc">a</span>&quot;</span>,
+        dist.LogNormal(<span class="m-disc">discriminations_loc</span>, <span class="m-disc">discriminations_scale</span>).to_event(<span class="hljs-number">1</span>),
+    )
+    pyro.sample(
+        <span class="hljs-string">&quot;<span class="m-abil">theta</span>&quot;</span>,
+        dist.Normal(<span class="m-abil">abilities_loc</span>, <span class="m-abil">abilities_scale</span>).to_event(<span class="hljs-number">1</span>),
+    )
 
 
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">fit</span>(<span class="hljs-params"><span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span></span>):
-    svi = SVI(model, guide, Adam({<span class="hljs-string">&quot;lr&quot;</span>: <span class="hljs-number">0.05</span>}), TraceEnum_ELBO(max_plate_nesting=<span class="hljs-number">2</span>))
+    svi = SVI(
+        model, guide, Adam({<span class="hljs-string">&quot;lr&quot;</span>: <span class="hljs-number">0.05</span>}), TraceEnum_ELBO(max_plate_nesting=<span class="hljs-number">2</span>)
+    )
     <span class="hljs-keyword">for</span> step <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(<span class="hljs-number">1_000</span>):
         loss = svi.step(<span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>)
 
@@ -479,11 +624,17 @@ PARAMS_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;irt_param
             <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Loss in step <span class="hljs-subst">{step}</span>: <span class="hljs-subst">{loss}</span>&quot;</span>)
 
 
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">posterior_label_probs</span>(<span class="hljs-params"><span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>, num_samples: <span class="hljs-built_in">int</span> = <span class="hljs-number">100</span></span>):
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">posterior_label_probs</span>(<span class="hljs-params">
+    <span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>, num_samples: <span class="hljs-built_in">int</span> = <span class="hljs-number">100</span>
+</span>):
     elbo = TraceEnum_ELBO(max_plate_nesting=<span class="hljs-number">2</span>)
     <span class="hljs-keyword">with</span> torch.no_grad():
-        probs = [elbo.compute_marginals(model, guide, <span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>)[<span class="hljs-string">&quot;z&quot;</span>].probs
-                 <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(num_samples)]
+        probs = [
+            elbo.compute_marginals(
+                model, guide, <span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>
+            )[<span class="hljs-string">&quot;z&quot;</span>].probs
+            <span class="hljs-keyword">for</span> _ <span class="hljs-keyword">in</span> <span class="hljs-built_in">range</span>(num_samples)
+        ]
     <span class="hljs-keyword">return</span> torch.stack(probs).mean(<span class="hljs-number">0</span>).squeeze(-<span class="hljs-number">1</span>).numpy()
 
 
@@ -491,7 +642,9 @@ PARAMS_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;irt_param
     <span class="hljs-keyword">return</span> f1_score(y_true, y_pred, average=<span class="hljs-string">&quot;macro&quot;</span>)
 
 
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">label_probs: np.ndarray, <span class="m-item">gt_items</span>: np.ndarray, gt_labels: np.ndarray</span>):
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">evaluate</span>(<span class="hljs-params">
+    label_probs: np.ndarray, <span class="m-item">gt_items</span>: np.ndarray, gt_labels: np.ndarray
+</span>):
     y_pred = (label_probs[<span class="m-item">gt_items</span>] &gt; <span class="hljs-number">0.5</span>).astype(<span class="hljs-built_in">int</span>)
     <span class="hljs-keyword">return</span> score(y_pred, gt_labels)
 
@@ -504,7 +657,12 @@ PARAMS_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;irt_param
     <span class="hljs-keyword">return</span> np.random.default_rng(seed).random(<span class="m-item">n_items</span>)
 
 
-<span class="hljs-keyword">def</span> <span class="hljs-title function_">export</span>(<span class="hljs-params">label_probs: np.ndarray, vote_shares: np.ndarray, <span class="m-item">gt_items</span>: np.ndarray, gt_labels: np.ndarray</span>):
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">export</span>(<span class="hljs-params">
+    label_probs: np.ndarray,
+    vote_shares: np.ndarray,
+    <span class="m-item">gt_items</span>: np.ndarray,
+    gt_labels: np.ndarray,
+</span>):
     param_store = pyro.get_param_store()
     params = {
         <span class="hljs-string">&quot;<span class="m-disc">discriminations_loc</span>&quot;</span>: param_store[<span class="hljs-string">&quot;<span class="m-disc">a_loc</span>&quot;</span>],
@@ -514,8 +672,15 @@ PARAMS_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;irt_param
         <span class="hljs-string">&quot;<span class="m-abil">abilities_loc</span>&quot;</span>: param_store[<span class="hljs-string">&quot;<span class="m-abil">theta_loc</span>&quot;</span>],
         <span class="hljs-string">&quot;<span class="m-abil">abilities_scale</span>&quot;</span>: param_store[<span class="hljs-string">&quot;<span class="m-abil">theta_scale</span>&quot;</span>],
     }
-    params = {name: value.detach().cpu().numpy() <span class="hljs-keyword">for</span> name, value <span class="hljs-keyword">in</span> params.items()}
-    params |= {<span class="hljs-string">&quot;label_probs&quot;</span>: label_probs, <span class="hljs-string">&quot;vote_shares&quot;</span>: vote_shares, <span class="hljs-string">&quot;<span class="m-item">gt_items</span>&quot;</span>: <span class="m-item">gt_items</span>, <span class="hljs-string">&quot;gt_labels&quot;</span>: gt_labels}
+    params = {
+        name: value.detach().cpu().numpy() <span class="hljs-keyword">for</span> name, value <span class="hljs-keyword">in</span> params.items()
+    }
+    params |= {
+        <span class="hljs-string">&quot;label_probs&quot;</span>: label_probs,
+        <span class="hljs-string">&quot;vote_shares&quot;</span>: vote_shares,
+        <span class="hljs-string">&quot;<span class="m-item">gt_items</span>&quot;</span>: <span class="m-item">gt_items</span>,
+        <span class="hljs-string">&quot;gt_labels&quot;</span>: gt_labels,
+    }
     np.savez(PARAMS_PATH, **params)
     <span class="hljs-keyword">return</span> params
 
@@ -523,8 +688,11 @@ PARAMS_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;irt_param
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">main</span>():
     pyro.set_rng_seed(<span class="hljs-number">0</span>)
     <span class="m-item">items</span>, <span class="m-ann">annotators</span>, labels, <span class="m-item">gt_items</span>, gt_labels = load_relevance()
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">len</span>(labels)}</span> labels of <span class="hljs-subst">{<span class="m-item">items</span>.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>}</span> items by <span class="hljs-subst">{<span class="m-ann">annotators</span>.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>}</span> annotators, &quot;</span>
-          <span class="hljs-string">f&quot;ground truth for <span class="hljs-subst">{<span class="hljs-built_in">len</span>(<span class="m-item">gt_items</span>)}</span> items&quot;</span>)
+    <span class="hljs-built_in">print</span>(
+        <span class="hljs-string">f&quot;<span class="hljs-subst">{<span class="hljs-built_in">len</span>(labels)}</span> labels of <span class="hljs-subst">{<span class="m-item">items</span>.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>}</span> items &quot;</span>
+        <span class="hljs-string">f&quot;by <span class="hljs-subst">{<span class="m-ann">annotators</span>.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>}</span> annotators, &quot;</span>
+        <span class="hljs-string">f&quot;ground truth for <span class="hljs-subst">{<span class="hljs-built_in">len</span>(<span class="m-item">gt_items</span>)}</span> items&quot;</span>
+    )
 
     <span class="m-ann">annotator_matrix</span>, label_matrix, mask = to_dense(<span class="m-item">items</span>, <span class="m-ann">annotators</span>, labels)
     <span class="m-ann">n_annotators</span> = <span class="m-ann">annotators</span>.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>
@@ -532,11 +700,21 @@ PARAMS_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;irt_param
     pyro.clear_param_store()
     fit(<span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>)
 
-    label_probs = posterior_label_probs(<span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>)
-    params = export(label_probs, majority_vote(<span class="m-item">items</span>, labels), <span class="m-item">gt_items</span>, gt_labels)
+    label_probs = posterior_label_probs(
+        <span class="m-ann">annotator_matrix</span>, label_matrix, mask, <span class="m-ann">n_annotators</span>
+    )
+    params = export(
+        label_probs, majority_vote(<span class="m-item">items</span>, labels), <span class="m-item">gt_items</span>, gt_labels
+    )
     <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score: <span class="hljs-subst">{evaluate(params[<span class="hljs-string">&#x27;label_probs&#x27;</span>], <span class="m-item">gt_items</span>, gt_labels)}</span>&quot;</span>)
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Majority vote F1 score: <span class="hljs-subst">{evaluate(params[<span class="hljs-string">&#x27;vote_shares&#x27;</span>], <span class="m-item">gt_items</span>, gt_labels)}</span>&quot;</span>)
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;Chance F1 score: <span class="hljs-subst">{evaluate(chance(<span class="m-item">items</span>.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>), <span class="m-item">gt_items</span>, gt_labels)}</span>&quot;</span>)
+    <span class="hljs-built_in">print</span>(
+        <span class="hljs-string">&quot;Majority vote F1 score: &quot;</span>
+        <span class="hljs-string">f&quot;<span class="hljs-subst">{evaluate(params[<span class="hljs-string">&#x27;vote_shares&#x27;</span>], <span class="m-item">gt_items</span>, gt_labels)}</span>&quot;</span>
+    )
+    <span class="hljs-built_in">print</span>(
+        <span class="hljs-string">&quot;Chance F1 score: &quot;</span>
+        <span class="hljs-string">f&quot;<span class="hljs-subst">{evaluate(chance(<span class="m-item">items</span>.<span class="hljs-built_in">max</span>() + <span class="hljs-number">1</span>), <span class="m-item">gt_items</span>, gt_labels)}</span>&quot;</span>
+    )
 
 
 <span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
@@ -559,12 +737,6 @@ PARAMS_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;irt_param
 </div>
 
         </div>
-        <section class="changelog" aria-label="Changelog">
-          <p class="changelog-title">Changelog</p>
-          <ol reversed>
-            <li><span class="version-num">v1</span><time class="post-date" datetime="2026-12-16">16 December 2026</time><span>First published.</span></li>
-          </ol>
-        </section>
         <aside class="post-author" aria-label="Author">
           <a href="../../index.html" class="nav-avatar"><img src="../../images/me.jpeg" alt="Pascal Wullschleger"></a>
           <div class="post-author-text">
@@ -576,6 +748,12 @@ PARAMS_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;irt_param
         <footer class="ai-statement">
 <p style="text-align: center;"><strong>AI statement</strong></p><p>Initial drafts for content and code were written by me. Claude Code with Opus 5.5 was used for the following: Creating figures, rephrasing and refining text, reviewing and challenging ideas for examples.</p>
         </footer>
+        <section class="changelog" aria-label="Changelog">
+          <p class="changelog-title">Changelog</p>
+          <ol reversed>
+            <li><span class="version-num">v1</span><time class="post-date" datetime="2026-12-16">16 December 2026</time><span>First published.</span></li>
+          </ol>
+        </section>
         <nav class="series-nav" aria-label="Chapter navigation">
   <a class="prev" href="../../posts/pyro/03-bnn-in-pyro.html"><span class="series-nav-label">&larr; Previous</span>Pyro Through the Example of a BNN</a>
   <a class="next" href="../../posts/pyro.html"><span class="series-nav-label">End of series</span>Back to overview</a>

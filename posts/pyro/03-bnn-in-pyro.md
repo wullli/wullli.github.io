@@ -113,19 +113,37 @@ With `pyro.param` we can tell Pyro which values of $q$ are parameters that can b
 ```python fold-imports
 def guide(x: torch.Tensor, y: torch.Tensor | None = None):
     weights_hidden_loc = pyro.param("w_h_loc", torch.randn(IN_DIM, DIM))
-    weights_hidden_scale = pyro.param("w_h_scale", torch.full((IN_DIM, DIM), 0.1), constraint=constraints.positive)
+    weights_hidden_scale = pyro.param(
+        "w_h_scale", torch.full((IN_DIM, DIM), 0.1),
+        constraint=constraints.positive,
+    )
 
     weights_out_loc = pyro.param("w_o_loc", torch.randn(DIM, OUT_DIM))
-    weights_out_scale = pyro.param("w_o_scale", torch.full((DIM, OUT_DIM), 0.1), constraint=constraints.positive)
+    weights_out_scale = pyro.param(
+        "w_o_scale", torch.full((DIM, OUT_DIM), 0.1),
+        constraint=constraints.positive,
+    )
 
     bias_h_loc = pyro.param("b_h_loc", torch.full((DIM,), 0.0))
-    bias_h_scale = pyro.param("b_h_scale", torch.full((DIM,), 0.05), constraint=constraints.positive)
+    bias_h_scale = pyro.param(
+        "b_h_scale", torch.full((DIM,), 0.05),
+        constraint=constraints.positive,
+    )
 
     bias_o_loc = pyro.param("b_o_loc", torch.full((1,), 0.0))
-    bias_o_scale = pyro.param("b_o_scale", torch.full((1,), 0.05), constraint=constraints.positive)
+    bias_o_scale = pyro.param(
+        "b_o_scale", torch.full((1,), 0.05),
+        constraint=constraints.positive,
+    )
 
-    pyro.sample("w_h", dist.Normal(weights_hidden_loc, weights_hidden_scale).to_event(2))
-    pyro.sample("w_o", dist.Normal(weights_out_loc, weights_out_scale).to_event(2))
+    pyro.sample(
+        "w_h",
+        dist.Normal(weights_hidden_loc, weights_hidden_scale).to_event(2),
+    )
+    pyro.sample(
+        "w_o",
+        dist.Normal(weights_out_loc, weights_out_scale).to_event(2),
+    )
     pyro.sample("b_h", dist.Normal(bias_h_loc, bias_h_scale).to_event(1))
     pyro.sample("b_o", dist.Normal(bias_o_loc, bias_o_scale).to_event(1))
 ```
@@ -195,15 +213,16 @@ def main():
     y_test = (y_test == "tested_positive").astype(int)
 
     pyro.clear_param_store()
-    guide(torch.as_tensor(x_train_scaled).float())  # initializes the variational parameters in the param store
+    # initializes the variational parameters in the param store
+    guide(torch.as_tensor(x_train_scaled).float())
 
     f1, ci, scores_before, p_before = evaluate(x_test_scaled, y_test)
-    print(f"F1 score before: {f1}, 95% interval: [{ci[0]}, {ci[1]}]")
+    print(f"F1 score before: {f1}\n95% interval: [{ci[0]}, {ci[1]}]")
 
     fit(x_train_scaled, y_train)
 
     f1, ci, scores_after, p_after = evaluate(x_test_scaled, y_test)
-    print(f"F1 score after: {f1}, 95% interval: [{ci[0]}, {ci[1]}]")
+    print(f"F1 score after: {f1}\n95% interval: [{ci[0]}, {ci[1]}]")
 
     p_superior = (scores_after[:, None] > scores_before[None, :]).mean()
     print(f"P(after > before): {p_superior}")
@@ -219,16 +238,25 @@ def evaluate(x_test, y_test):
     x_test_tensor = torch.as_tensor(x_test).float()
     y_test_tensor = torch.as_tensor(y_test).float().detach().numpy()
 
-    predictive = Predictive(model, guide=guide, num_samples=500)(x_test_tensor, None)
+    predictive = Predictive(model, guide=guide, num_samples=500)(
+        x_test_tensor, None
+    )
 
 
-    y_pred_scores = np.array([score(y_pred_p, y_test_tensor) for y_pred_p in predictive["p"]])
+    y_pred_scores = np.array([
+        score(y_pred_p, y_test_tensor) for y_pred_p in predictive["p"]
+    ])
 
     ci_lower = np.percentile(y_pred_scores, 2.5)
     ci_upper = np.percentile(y_pred_scores, 97.5)
 
     mean_score = score(predictive["p"].mean(dim=0), y_test_tensor)
-    return mean_score, (ci_lower, ci_upper), y_pred_scores, predictive["p"].numpy()
+    return (
+        mean_score,
+        (ci_lower, ci_upper),
+        y_pred_scores,
+        predictive["p"].numpy(),
+    )
 ```
 
 ### Scoring the Samples
@@ -245,7 +273,8 @@ def score(y_pred_p: torch.Tensor, y_test_tensor):
 Running the complete example should look something like this:
 
 ```
-F1 score before: 0.45794361635324055, 95% interval: [0.40310077519379844, 0.6540397352937872]
+F1 score before: 0.45794361635324055
+95% interval: [0.40310077519379844, 0.6540397352937872]
 Loss in step 0: 371.58817249536514
 Loss in step 1000: 309.52813082933426
 Loss in step 2000: 303.9488263130188
@@ -256,7 +285,8 @@ Loss in step 6000: 286.553258895874
 Loss in step 7000: 295.89102125167847
 Loss in step 8000: 295.5764134526253
 Loss in step 9000: 291.2791359424591
-F1 score after: 0.6866111526946108, 95% interval: [0.6417559575201259, 0.6996432633583067]
+F1 score after: 0.6866111526946108
+95% interval: [0.6417559575201259, 0.6996432633583067]
 P(after > before): 0.98318
 ```
 

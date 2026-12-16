@@ -1,7 +1,7 @@
 ---
 title: What is Probabilistic Programming?
 date: 2026-12-16
-summary: This article is intended as my way to learn Pyro, though it may be useful for someone else.
+summary: This post is intended as my way to learn Pyro, though it may be useful for someone else.
 tags: pyro, probabilistic programming, bayesian inference
 draft: true
 ---
@@ -20,7 +20,7 @@ such that you can run arbitrary probabilistic models. In Prolog, we would define
 while in Pyro we define a probabilistic model.
 Likewise, when running a query in Prolog, the engine performs backtracking automatically (thus inferring the solution). The equivalent in Pyro is the inference via, e.g., stochastic variational inference (SVI). 
 
-This article is my way of learning the fundamentals of Pyro,
+This post is my way of learning the fundamentals of Pyro,
 by documenting my understanding along the way and coming up with examples for myself.
 
 ## Example: Are you related to Thomas Bayes?
@@ -110,7 +110,9 @@ from pyro.optim import Adam
 
 def model():
     nathaniel = pyro.sample("nathaniel_is_father", dist.Bernoulli(0.6))
-    p_match = torch.where(nathaniel.bool(), torch.tensor(0.3), torch.tensor(0.01))
+    p_match = torch.where(
+        nathaniel.bool(), torch.tensor(0.3), torch.tensor(0.01)
+    )
     pyro.sample("dna_match", dist.Bernoulli(p_match), obs=torch.tensor(1.0))
 ```
 

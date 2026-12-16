@@ -822,41 +822,15 @@ a.cite-ref:visited { color: var(--accent); }
   border-radius: var(--radius-sm);
 }
 
-.blog-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 13rem;
-  grid-template-areas: "post index";
-  column-gap: 2.5rem;
-  align-items: start;
-  margin-top: 2rem;
-}
-
-/* With enough room, hang the index in the right margin so the post gets
-   the full content width (index 13rem + 2.5rem gap = 15.5rem overhang). */
-@media (min-width: 1380px) {
-  .blog-layout { margin-right: -15.5rem; }
-}
-/* Below that the sidebar takes room from the post, so collapsing gives it back */
 /* Until the sidebar fits fully in the margin it takes room from the post, so
    collapsing gives that room back; only the button (~2.5rem) stays beside it */
 @media (max-width: 1523px) {
   :root[data-toc="collapsed"] .toc-layout {
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 1rem;
-    margin-right: calc(-1 * clamp(0px, (100vw - 900px) / 2 - 1.5rem, 2.5rem));
+    margin-right: calc(-1 * clamp(0px, var(--side-room), 2.5rem));
   }
 }
-
-.post-featured { grid-area: post; }
-.post-featured .post-title {
-  font-size: var(--sz-lg);
-  font-weight: 400;
-  border-bottom: none;
-  margin: 0.2rem 0 0;
-  padding: 0;
-}
-.post-featured .post-title a { color: var(--fg); }
-.post-featured .blog-tags { margin-top: 0.8rem; }
 
 .post-index {
   grid-area: index;
@@ -928,16 +902,21 @@ a.cite-ref:visited { color: var(--accent); }
 .series-actions { margin-top: 1.8rem; }
 
 .toc-layout {
-  grid-template-columns: minmax(0, 1fr) 15rem;
+  /* Room in the right margin that the 900px container leaves free */
+  --side-room: calc((100vw - 900px) / 2 - 1.5rem);
+  --side-gap: 3rem;
+  --side-width: clamp(15rem, var(--side-room) - var(--side-gap), 24rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side-width);
   grid-template-areas: "head index" "post index";
   grid-template-rows: auto 1fr;
-  column-gap: 3rem;
-  margin-top: 0;
-  /* Hang the sidebar (15rem + 3rem gap) into whatever right margin the 900px
-     container leaves, so the text column narrows gradually, not at a breakpoint */
-  margin-right: calc(-1 * clamp(0px, (100vw - 900px) / 2 - 1.5rem, 18rem));
+  column-gap: var(--side-gap);
+  align-items: start;
+  /* Hang the sidebar into that margin, so the text column narrows gradually, not at a breakpoint */
+  margin-right: calc(-1 * clamp(0px, var(--side-room), var(--side-width) + var(--side-gap)));
 }
 .toc-head { grid-area: head; min-width: 0; }
+.toc-head h1 a { color: var(--fg); }
 .toc-main { grid-area: post; min-width: 0; margin-top: 2rem; }
 .toc-side { grid-row: 1 / span 2; }
 .toc-bar {
@@ -947,6 +926,7 @@ a.cite-ref:visited { color: var(--accent); }
   gap: 0.5rem;
   margin-bottom: 1.6rem;
 }
+.post-index .toc-bar h2 { margin: 0; }
 .toc-toggle {
   display: flex;
   padding: 0.2rem;
@@ -969,13 +949,14 @@ a.cite-ref:visited { color: var(--accent); }
 .toc-side .series-all { margin-top: 2rem; }
 .toc-side .blog-tag { font-size: 11px; padding: 0 7px 1px; }
 :root[data-toc="collapsed"] .toc-body,
-:root[data-toc="collapsed"] .toc-back { display: none; }
+:root[data-toc="collapsed"] .toc-bar > :not(.toc-toggle) { display: none; }
 :root[data-toc="collapsed"] .toc-side { border-left-color: transparent; padding-left: 0; }
 :root[data-toc="collapsed"] .toc-bar { justify-content: flex-end; margin-bottom: 0; }
 .toc-main > .post-body:first-child,
 .toc-main > .series-chapter:first-child,
 .toc-main > .series-chapter:first-child .chapter-title { margin-top: 0; }
 .post-index .series-chapters { padding-left: 1.2rem; }
+.post-index ul > li > .series-chapters { margin-top: 0.8rem; }
 .post-index .series-chapters > li { margin-bottom: 0.9rem; line-height: 1.45; }
 .toc-part > summary { list-style: none; cursor: pointer; position: relative; padding-right: 1.1rem; }
 .toc-part > summary::-webkit-details-marker { display: none; }
@@ -1078,7 +1059,8 @@ a.cite-ref:visited { color: var(--accent); }
   color: var(--fg-muted);
 }
 .ai-statement p { margin: 0; }
-.ai-statement + .series-nav { margin-top: 1.2rem; }
+.ai-statement + .changelog,
+.changelog + .series-nav { margin-top: 1.2rem; }
 
 .series-nav {
   display: grid;
@@ -1340,22 +1322,6 @@ footer .profile-links { gap: 1.1rem; }
 .pdf-download:hover { background: var(--bg-alt); }
 
 /* === Responsive === */
-@media (max-width: 760px) {
-  .blog-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "index" "post";
-  }
-  .post-index {
-    position: static;
-    max-height: none;
-    border-left: none;
-    border-bottom: 1px solid var(--rule);
-    padding: 0 0 1rem;
-    margin-bottom: 2rem;
-  }
-}
-
-/* Series pages stack earlier than blog.html: their sidebar is wider */
 @media (max-width: 959px) {
   .toc-layout,
   :root[data-toc="collapsed"] .toc-layout {
@@ -1431,7 +1397,8 @@ footer .profile-links { gap: 1.1rem; }
   p { orphans: 3; widows: 3; }
   h1, h2, h3, h4 { break-after: avoid; }
 
-  .blog-layout.toc-layout { display: block; margin: 0; }
+  .toc-layout,
+  :root[data-toc="collapsed"] .toc-layout { display: block; margin: 0; }
   .toc-head { margin-top: 25mm; }
   .print-byline { display: block; margin: 0.8rem 0 0.2rem; }
   .print-source { display: block; margin: 0.2rem 0 0; font-size: var(--sz-sm); }

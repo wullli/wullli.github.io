@@ -18,6 +18,7 @@ with every chapter on one page. That page has a button for a PDF of the series
 rules in `style.css`. This needs Chrome or Chromium (`CHROME_PATH` if it is not on the PATH); PDFs
 are cached in `.pdf-cache/`, so only changed series print again. The one-page view is always marked
 noindex and left out of the sitemap, so it does not compete with the chapters in search. The series is a single entry on the blog, dated by its newest chapter.
+If it is the newest entry, the blog page shows its newest chapter in full.
 
 Link previews (`og:image`) show the first figure of a post or chapter. A series overview uses the first
 figure of its chapters. The build renders them as PNGs to `images/previews/` with headless Chrome and

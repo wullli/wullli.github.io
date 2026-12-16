@@ -68,7 +68,7 @@
   <main>
     <div class="container">
       <article class="post">
-        <div class="blog-layout toc-layout">
+        <div class="toc-layout">
           <header class="toc-head">
         <h1>Pyro Through the Example of a BNN <span class="draft-badge">Draft</span></h1>
         <time class="post-date" datetime="2026-12-16">16 December 2026</time>
@@ -237,19 +237,37 @@ This is because our model is supervised: it does not model the features <span cl
 With <code>pyro.param</code> we can tell Pyro which values of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> are parameters that can be changed and we also tell it how to initialise the parameters. </p>
 <pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">guide</span>(<span class="hljs-params">x: torch.Tensor, y: torch.Tensor | <span class="hljs-literal">None</span> = <span class="hljs-literal">None</span></span>):
     weights_hidden_loc = pyro.param(<span class="hljs-string">&quot;w_h_loc&quot;</span>, torch.randn(IN_DIM, DIM))
-    weights_hidden_scale = pyro.param(<span class="hljs-string">&quot;w_h_scale&quot;</span>, torch.full((IN_DIM, DIM), <span class="hljs-number">0.1</span>), constraint=constraints.positive)
+    weights_hidden_scale = pyro.param(
+        <span class="hljs-string">&quot;w_h_scale&quot;</span>, torch.full((IN_DIM, DIM), <span class="hljs-number">0.1</span>),
+        constraint=constraints.positive,
+    )
 
     weights_out_loc = pyro.param(<span class="hljs-string">&quot;w_o_loc&quot;</span>, torch.randn(DIM, OUT_DIM))
-    weights_out_scale = pyro.param(<span class="hljs-string">&quot;w_o_scale&quot;</span>, torch.full((DIM, OUT_DIM), <span class="hljs-number">0.1</span>), constraint=constraints.positive)
+    weights_out_scale = pyro.param(
+        <span class="hljs-string">&quot;w_o_scale&quot;</span>, torch.full((DIM, OUT_DIM), <span class="hljs-number">0.1</span>),
+        constraint=constraints.positive,
+    )
 
     bias_h_loc = pyro.param(<span class="hljs-string">&quot;b_h_loc&quot;</span>, torch.full((DIM,), <span class="hljs-number">0.0</span>))
-    bias_h_scale = pyro.param(<span class="hljs-string">&quot;b_h_scale&quot;</span>, torch.full((DIM,), <span class="hljs-number">0.05</span>), constraint=constraints.positive)
+    bias_h_scale = pyro.param(
+        <span class="hljs-string">&quot;b_h_scale&quot;</span>, torch.full((DIM,), <span class="hljs-number">0.05</span>),
+        constraint=constraints.positive,
+    )
 
     bias_o_loc = pyro.param(<span class="hljs-string">&quot;b_o_loc&quot;</span>, torch.full((<span class="hljs-number">1</span>,), <span class="hljs-number">0.0</span>))
-    bias_o_scale = pyro.param(<span class="hljs-string">&quot;b_o_scale&quot;</span>, torch.full((<span class="hljs-number">1</span>,), <span class="hljs-number">0.05</span>), constraint=constraints.positive)
+    bias_o_scale = pyro.param(
+        <span class="hljs-string">&quot;b_o_scale&quot;</span>, torch.full((<span class="hljs-number">1</span>,), <span class="hljs-number">0.05</span>),
+        constraint=constraints.positive,
+    )
 
-    pyro.sample(<span class="hljs-string">&quot;w_h&quot;</span>, dist.Normal(weights_hidden_loc, weights_hidden_scale).to_event(<span class="hljs-number">2</span>))
-    pyro.sample(<span class="hljs-string">&quot;w_o&quot;</span>, dist.Normal(weights_out_loc, weights_out_scale).to_event(<span class="hljs-number">2</span>))
+    pyro.sample(
+        <span class="hljs-string">&quot;w_h&quot;</span>,
+        dist.Normal(weights_hidden_loc, weights_hidden_scale).to_event(<span class="hljs-number">2</span>),
+    )
+    pyro.sample(
+        <span class="hljs-string">&quot;w_o&quot;</span>,
+        dist.Normal(weights_out_loc, weights_out_scale).to_event(<span class="hljs-number">2</span>),
+    )
     pyro.sample(<span class="hljs-string">&quot;b_h&quot;</span>, dist.Normal(bias_h_loc, bias_h_scale).to_event(<span class="hljs-number">1</span>))
     pyro.sample(<span class="hljs-string">&quot;b_o&quot;</span>, dist.Normal(bias_o_loc, bias_o_scale).to_event(<span class="hljs-number">1</span>))
 </code></pre><p>In contrast to a standard neural network, where each weight is a parameter, we instead have a distribution for each weight, thus <code>loc</code> parameters define the mean and <code>scale</code> parameters
@@ -322,15 +340,16 @@ To test if our model actually trains, we first run the same model with random pa
     y_test = (y_test == <span class="hljs-string">&quot;tested_positive&quot;</span>).astype(<span class="hljs-built_in">int</span>)
 
     pyro.clear_param_store()
-    guide(torch.as_tensor(x_train_scaled).<span class="hljs-built_in">float</span>())  <span class="hljs-comment"># initializes the variational parameters in the param store</span>
+    <span class="hljs-comment"># initializes the variational parameters in the param store</span>
+    guide(torch.as_tensor(x_train_scaled).<span class="hljs-built_in">float</span>())
 
     f1, ci, scores_before, p_before = evaluate(x_test_scaled, y_test)
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score before: <span class="hljs-subst">{f1}</span>, 95% interval: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score before: <span class="hljs-subst">{f1}</span>\n95% interval: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
 
     fit(x_train_scaled, y_train)
 
     f1, ci, scores_after, p_after = evaluate(x_test_scaled, y_test)
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score after: <span class="hljs-subst">{f1}</span>, 95% interval: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score after: <span class="hljs-subst">{f1}</span>\n95% interval: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
 
     p_superior = (scores_after[:, <span class="hljs-literal">None</span>] &gt; scores_before[<span class="hljs-literal">None</span>, :]).mean()
     <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;P(after &gt; before): <span class="hljs-subst">{p_superior}</span>&quot;</span>)
@@ -341,16 +360,25 @@ To test if our model actually trains, we first run the same model with random pa
     x_test_tensor = torch.as_tensor(x_test).<span class="hljs-built_in">float</span>()
     y_test_tensor = torch.as_tensor(y_test).<span class="hljs-built_in">float</span>().detach().numpy()
 
-    predictive = Predictive(model, guide=guide, num_samples=<span class="hljs-number">500</span>)(x_test_tensor, <span class="hljs-literal">None</span>)
+    predictive = Predictive(model, guide=guide, num_samples=<span class="hljs-number">500</span>)(
+        x_test_tensor, <span class="hljs-literal">None</span>
+    )
 
 
-    y_pred_scores = np.array([score(y_pred_p, y_test_tensor) <span class="hljs-keyword">for</span> y_pred_p <span class="hljs-keyword">in</span> predictive[<span class="hljs-string">&quot;p&quot;</span>]])
+    y_pred_scores = np.array([
+        score(y_pred_p, y_test_tensor) <span class="hljs-keyword">for</span> y_pred_p <span class="hljs-keyword">in</span> predictive[<span class="hljs-string">&quot;p&quot;</span>]
+    ])
 
     ci_lower = np.percentile(y_pred_scores, <span class="hljs-number">2.5</span>)
     ci_upper = np.percentile(y_pred_scores, <span class="hljs-number">97.5</span>)
 
     mean_score = score(predictive[<span class="hljs-string">&quot;p&quot;</span>].mean(dim=<span class="hljs-number">0</span>), y_test_tensor)
-    <span class="hljs-keyword">return</span> mean_score, (ci_lower, ci_upper), y_pred_scores, predictive[<span class="hljs-string">&quot;p&quot;</span>].numpy()
+    <span class="hljs-keyword">return</span> (
+        mean_score,
+        (ci_lower, ci_upper),
+        y_pred_scores,
+        predictive[<span class="hljs-string">&quot;p&quot;</span>].numpy(),
+    )
 </code></pre><h3>Scoring the Samples</h3>
 <p>For scoring, we simply use the sklearn F1 score implementation with a macro average. This means we average over classes, not samples, such that
 predicting the presence or absence of diabetes has equal weight, although one might be more common than the other.</p>
@@ -358,7 +386,8 @@ predicting the presence or absence of diabetes has equal weight, although one mi
     y_pred = y_pred_p &gt; <span class="hljs-number">0.5</span>
     <span class="hljs-keyword">return</span> f1_score(y_test_tensor, y_pred.detach().numpy(), average=<span class="hljs-string">&#x27;macro&#x27;</span>)
 </code></pre><p>Running the complete example should look something like this:</p>
-<pre><code class="hljs">F1 score before: 0.45794361635324055, 95% interval: [0.40310077519379844, 0.6540397352937872]
+<pre><code class="hljs">F1 score before: 0.45794361635324055
+95% interval: [0.40310077519379844, 0.6540397352937872]
 Loss in step 0: 371.58817249536514
 Loss in step 1000: 309.52813082933426
 Loss in step 2000: 303.9488263130188
@@ -369,7 +398,8 @@ Loss in step 6000: 286.553258895874
 Loss in step 7000: 295.89102125167847
 Loss in step 8000: 295.5764134526253
 Loss in step 9000: 291.2791359424591
-F1 score after: 0.6866111526946108, 95% interval: [0.6417559575201259, 0.6996432633583067]
+F1 score after: 0.6866111526946108
+95% interval: [0.6417559575201259, 0.6996432633583067]
 P(after &gt; before): 0.98318
 </code></pre><p>As we can guess from the numbers, the model learns something, but the performance is not great, which is to be expected 
 when only using two features. The 95% intervals of the untrained and the trained model overlap, so the intervals alone do not tell us 
@@ -391,7 +421,7 @@ thick line indicates the decision boundary of the mean prediction. This way we c
 <p>We looked at Pyro fundamentals using the example of a BNN on the Diabetes dataset and saw that the Bayesian version of a neural network allows us to easily express the uncertainty of our model by sampling from the approximate posterior <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>.
 However, doing so requires more forward passes than point estimates which can become expensive. Additionally, we need more parameters to express an approximate posterior than a point estimate NN, since we need a mean and standard deviation for each weight and bias.</p>
 <h3>Complete Code</h3>
-<div class="code-fold"><details class="code-collapse"><summary>Show code (144 lines)</summary><details><summary>13 import lines</summary><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> torch
+<div class="code-fold"><details class="code-collapse"><summary>Show code (182 lines)</summary><details><summary>13 import lines</summary><pre><code class="hljs language-python"><span class="hljs-keyword">import</span> torch
 <span class="hljs-keyword">import</span> pyro
 <span class="hljs-keyword">import</span> pyro.distributions <span class="hljs-keyword">as</span> dist
 <span class="hljs-keyword">from</span> pyro.infer <span class="hljs-keyword">import</span> SVI, Trace_ELBO
@@ -423,19 +453,37 @@ PREDICTIVE_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;bnn_p
 
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">guide</span>(<span class="hljs-params">x: torch.Tensor, y: torch.Tensor | <span class="hljs-literal">None</span> = <span class="hljs-literal">None</span></span>):
     weights_hidden_loc = pyro.param(<span class="hljs-string">&quot;w_h_loc&quot;</span>, torch.randn(IN_DIM, DIM))
-    weights_hidden_scale = pyro.param(<span class="hljs-string">&quot;w_h_scale&quot;</span>, torch.full((IN_DIM, DIM), <span class="hljs-number">0.1</span>), constraint=constraints.positive)
+    weights_hidden_scale = pyro.param(
+        <span class="hljs-string">&quot;w_h_scale&quot;</span>, torch.full((IN_DIM, DIM), <span class="hljs-number">0.1</span>),
+        constraint=constraints.positive,
+    )
 
     weights_out_loc = pyro.param(<span class="hljs-string">&quot;w_o_loc&quot;</span>, torch.randn(DIM, OUT_DIM))
-    weights_out_scale = pyro.param(<span class="hljs-string">&quot;w_o_scale&quot;</span>, torch.full((DIM, OUT_DIM), <span class="hljs-number">0.1</span>), constraint=constraints.positive)
+    weights_out_scale = pyro.param(
+        <span class="hljs-string">&quot;w_o_scale&quot;</span>, torch.full((DIM, OUT_DIM), <span class="hljs-number">0.1</span>),
+        constraint=constraints.positive,
+    )
 
     bias_h_loc = pyro.param(<span class="hljs-string">&quot;b_h_loc&quot;</span>, torch.full((DIM,), <span class="hljs-number">0.0</span>))
-    bias_h_scale = pyro.param(<span class="hljs-string">&quot;b_h_scale&quot;</span>, torch.full((DIM,), <span class="hljs-number">0.05</span>), constraint=constraints.positive)
+    bias_h_scale = pyro.param(
+        <span class="hljs-string">&quot;b_h_scale&quot;</span>, torch.full((DIM,), <span class="hljs-number">0.05</span>),
+        constraint=constraints.positive,
+    )
 
     bias_o_loc = pyro.param(<span class="hljs-string">&quot;b_o_loc&quot;</span>, torch.full((<span class="hljs-number">1</span>,), <span class="hljs-number">0.0</span>))
-    bias_o_scale = pyro.param(<span class="hljs-string">&quot;b_o_scale&quot;</span>, torch.full((<span class="hljs-number">1</span>,), <span class="hljs-number">0.05</span>), constraint=constraints.positive)
+    bias_o_scale = pyro.param(
+        <span class="hljs-string">&quot;b_o_scale&quot;</span>, torch.full((<span class="hljs-number">1</span>,), <span class="hljs-number">0.05</span>),
+        constraint=constraints.positive,
+    )
 
-    pyro.sample(<span class="hljs-string">&quot;w_h&quot;</span>, dist.Normal(weights_hidden_loc, weights_hidden_scale).to_event(<span class="hljs-number">2</span>))
-    pyro.sample(<span class="hljs-string">&quot;w_o&quot;</span>, dist.Normal(weights_out_loc, weights_out_scale).to_event(<span class="hljs-number">2</span>))
+    pyro.sample(
+        <span class="hljs-string">&quot;w_h&quot;</span>,
+        dist.Normal(weights_hidden_loc, weights_hidden_scale).to_event(<span class="hljs-number">2</span>),
+    )
+    pyro.sample(
+        <span class="hljs-string">&quot;w_o&quot;</span>,
+        dist.Normal(weights_out_loc, weights_out_scale).to_event(<span class="hljs-number">2</span>),
+    )
     pyro.sample(<span class="hljs-string">&quot;b_h&quot;</span>, dist.Normal(bias_h_loc, bias_h_scale).to_event(<span class="hljs-number">1</span>))
     pyro.sample(<span class="hljs-string">&quot;b_o&quot;</span>, dist.Normal(bias_o_loc, bias_o_scale).to_event(<span class="hljs-number">1</span>))
 
@@ -474,25 +522,38 @@ PREDICTIVE_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;bnn_p
     x_test_tensor = torch.as_tensor(x_test).<span class="hljs-built_in">float</span>()
     y_test_tensor = torch.as_tensor(y_test).<span class="hljs-built_in">float</span>().detach().numpy()
 
-    predictive = Predictive(model, guide=guide, num_samples=<span class="hljs-number">500</span>)(x_test_tensor, <span class="hljs-literal">None</span>)
+    predictive = Predictive(model, guide=guide, num_samples=<span class="hljs-number">500</span>)(
+        x_test_tensor, <span class="hljs-literal">None</span>
+    )
 
 
-    y_pred_scores = np.array([score(y_pred_p, y_test_tensor) <span class="hljs-keyword">for</span> y_pred_p <span class="hljs-keyword">in</span> predictive[<span class="hljs-string">&quot;p&quot;</span>]])
+    y_pred_scores = np.array([
+        score(y_pred_p, y_test_tensor) <span class="hljs-keyword">for</span> y_pred_p <span class="hljs-keyword">in</span> predictive[<span class="hljs-string">&quot;p&quot;</span>]
+    ])
 
     ci_lower = np.percentile(y_pred_scores, <span class="hljs-number">2.5</span>)
     ci_upper = np.percentile(y_pred_scores, <span class="hljs-number">97.5</span>)
 
     mean_score = score(predictive[<span class="hljs-string">&quot;p&quot;</span>].mean(dim=<span class="hljs-number">0</span>), y_test_tensor)
-    <span class="hljs-keyword">return</span> mean_score, (ci_lower, ci_upper), y_pred_scores, predictive[<span class="hljs-string">&quot;p&quot;</span>].numpy()
+    <span class="hljs-keyword">return</span> (
+        mean_score,
+        (ci_lower, ci_upper),
+        y_pred_scores,
+        predictive[<span class="hljs-string">&quot;p&quot;</span>].numpy(),
+    )
 
 
 <span class="hljs-keyword">def</span> <span class="hljs-title function_">predict_grid</span>(<span class="hljs-params">scaler, x, resolution=<span class="hljs-number">80</span>, num_boundaries=<span class="hljs-number">40</span></span>):
     glucose = np.linspace(x[:, <span class="hljs-number">0</span>].<span class="hljs-built_in">min</span>(), x[:, <span class="hljs-number">0</span>].<span class="hljs-built_in">max</span>(), resolution)
     age = np.linspace(x[:, <span class="hljs-number">1</span>].<span class="hljs-built_in">min</span>(), x[:, <span class="hljs-number">1</span>].<span class="hljs-built_in">max</span>(), resolution)
     glucose_grid, age_grid = np.meshgrid(glucose, age)
-    grid = scaler.transform(np.column_stack([glucose_grid.ravel(), age_grid.ravel()]))
+    grid = scaler.transform(
+        np.column_stack([glucose_grid.ravel(), age_grid.ravel()])
+    )
 
-    predictive = Predictive(model, guide=guide, num_samples=<span class="hljs-number">500</span>)(torch.as_tensor(grid).<span class="hljs-built_in">float</span>(), <span class="hljs-literal">None</span>)
+    predictive = Predictive(model, guide=guide, num_samples=<span class="hljs-number">500</span>)(
+        torch.as_tensor(grid).<span class="hljs-built_in">float</span>(), <span class="hljs-literal">None</span>
+    )
     p = predictive[<span class="hljs-string">&quot;p&quot;</span>].numpy().reshape(-<span class="hljs-number">1</span>, resolution, resolution)
     <span class="hljs-keyword">return</span> glucose, age, p.mean(axis=<span class="hljs-number">0</span>), p.std(axis=<span class="hljs-number">0</span>), p[:num_boundaries]
 
@@ -514,22 +575,29 @@ PREDICTIVE_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;bnn_p
     y_test = (y_test == <span class="hljs-string">&quot;tested_positive&quot;</span>).astype(<span class="hljs-built_in">int</span>)
 
     pyro.clear_param_store()
-    guide(torch.as_tensor(x_train_scaled).<span class="hljs-built_in">float</span>())  <span class="hljs-comment"># initializes the variational parameters in the param store</span>
+    <span class="hljs-comment"># initializes the variational parameters in the param store</span>
+    guide(torch.as_tensor(x_train_scaled).<span class="hljs-built_in">float</span>())
 
     f1, ci, scores_before, p_before = evaluate(x_test_scaled, y_test)
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score before: <span class="hljs-subst">{f1}</span>, 95% interval: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score before: <span class="hljs-subst">{f1}</span>\n95% interval: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
 
     fit(x_train_scaled, y_train)
 
     f1, ci, scores_after, p_after = evaluate(x_test_scaled, y_test)
-    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score after: <span class="hljs-subst">{f1}</span>, 95% interval: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
+    <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;F1 score after: <span class="hljs-subst">{f1}</span>\n95% interval: [<span class="hljs-subst">{ci[<span class="hljs-number">0</span>]}</span>, <span class="hljs-subst">{ci[<span class="hljs-number">1</span>]}</span>]&quot;</span>)
 
     p_superior = (scores_after[:, <span class="hljs-literal">None</span>] &gt; scores_before[<span class="hljs-literal">None</span>, :]).mean()
     <span class="hljs-built_in">print</span>(<span class="hljs-string">f&quot;P(after &gt; before): <span class="hljs-subst">{p_superior}</span>&quot;</span>)
 
-    glucose, age, p_mean, p_std, p_samples = predict_grid(scaler, np.vstack([x_train, x_test]))
-    np.savez(PREDICTIVE_PATH, p_before=p_before, p_after=p_after, y_test=y_test, x_test=x_test,
-             glucose=glucose, age=age, p_mean=p_mean, p_std=p_std, p_samples=p_samples)
+    glucose, age, p_mean, p_std, p_samples = predict_grid(
+        scaler, np.vstack([x_train, x_test])
+    )
+    np.savez(
+        PREDICTIVE_PATH,
+        p_before=p_before, p_after=p_after, y_test=y_test, x_test=x_test,
+        glucose=glucose, age=age,
+        p_mean=p_mean, p_std=p_std, p_samples=p_samples,
+    )
 
 
 <span class="hljs-keyword">if</span> __name__ == <span class="hljs-string">&quot;__main__&quot;</span>:
@@ -546,12 +614,6 @@ PREDICTIVE_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;bnn_p
 </div>
 
         </div>
-        <section class="changelog" aria-label="Changelog">
-          <p class="changelog-title">Changelog</p>
-          <ol reversed>
-            <li><span class="version-num">v1</span><time class="post-date" datetime="2026-12-16">16 December 2026</time><span>First published.</span></li>
-          </ol>
-        </section>
         <aside class="post-author" aria-label="Author">
           <a href="../../index.html" class="nav-avatar"><img src="../../images/me.jpeg" alt="Pascal Wullschleger"></a>
           <div class="post-author-text">
@@ -563,6 +625,12 @@ PREDICTIVE_PATH = Path(__file__).with_name(<span class="hljs-string">&quot;bnn_p
         <footer class="ai-statement">
 <p style="text-align: center;"><strong>AI statement</strong></p><p>Initial drafts for content and code were written by me. Claude Code with Opus 5.5 was used for the following: Creating figures, rephrasing and refining text, reviewing and challenging ideas for examples.</p>
         </footer>
+        <section class="changelog" aria-label="Changelog">
+          <p class="changelog-title">Changelog</p>
+          <ol reversed>
+            <li><span class="version-num">v1</span><time class="post-date" datetime="2026-12-16">16 December 2026</time><span>First published.</span></li>
+          </ol>
+        </section>
         <nav class="series-nav" aria-label="Chapter navigation">
   <a class="prev" href="../../posts/pyro/02-svi.html"><span class="series-nav-label">&larr; Previous</span>Variational Inference</a>
   <a class="next" href="../../posts/pyro/04-unsupervised-irt.html"><span class="series-nav-label">Next &rarr;</span>Unsupervised Item Response Models with Pyro</a>

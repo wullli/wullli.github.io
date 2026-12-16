@@ -473,7 +473,8 @@ function renderChapterList(s, { current = null, summaries = false, anchors = fal
   ].join('\n');
 }
 
-// Chapter pages and the one-page view: title, sticky sidebar and content in one grid.
+// Chapter pages and the one-page view: title, sticky sidebar and content in one grid
+// (the blog page uses the same grid, see renderBlogContent).
 // The sidebar holds the way back, the series contents, the keywords and a link to the
 // other view of the series (one page or overview); on narrow
 // screens it sits between title and content. theme.js handles the collapse button.
@@ -481,17 +482,19 @@ const SIDEBAR_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidde
   'stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/>' +
   '<path d="M10 2.5v11"/></svg>';
 
+const SIDEBAR_TOGGLE = '<button type="button" class="toc-toggle" aria-expanded="true" aria-label="Hide sidebar" ' +
+  'title="Hide sidebar">' + SIDEBAR_ICON + '</button>';
+
 function renderTocLayout(s, { head, heading, links, tags, listOpts }, content) {
   return [
-    '        <div class="blog-layout toc-layout">',
+    '        <div class="toc-layout">',
     '          <header class="toc-head">',
     head.filter(Boolean).join('\n'),
     '          </header>',
     '          <nav class="post-index toc-side" aria-label="Series">',
     '            <div class="toc-bar">',
     '              <a class="toc-back" href="blog.html">&larr; All posts</a>',
-    '              <button type="button" class="toc-toggle" aria-expanded="true" aria-label="Hide sidebar" ' +
-      'title="Hide sidebar">' + SIDEBAR_ICON + '</button>',
+    '              ' + SIDEBAR_TOGGLE,
     '            </div>',
     '            <div class="toc-body">',
     '              <h2' + (heading.startsWith('<a') ? ' class="toc-series"' : '') + '>' + heading + '</h2>',
@@ -512,8 +515,7 @@ function renderSeriesActions(s) {
     ' &middot; <a href="' + s.allUrl + '">Read the whole series on one page</a></p>';
 }
 
-// Intro text, chapter list and reading options; shared by the overview page
-// and the featured slot on blog.html.
+// Intro text, chapter list and reading options of the overview page
 function renderSeriesOverview(s) {
   return [
     s.html.trim() ? '<div class="post-body">\n' + s.html + '</div>' : '',
@@ -523,51 +525,83 @@ function renderSeriesOverview(s) {
   ].filter(Boolean).join('\n');
 }
 
-// Compact index of all posts; the one being shown in full is marked current.
+// Previous/next links at the end of a chapter; the last one leads back to the overview
+function renderChapterNav(s, c) {
+  const prev = s.chapters[c.num - 2];
+  const next = s.chapters[c.num];
+  const navLink = (ch, cls, label) => ch
+    ? '  <a class="' + cls + '" href="' + ch.url + '"><span class="series-nav-label">' + label +
+      '</span>' + esc(ch.title) + '</a>'
+    : '';
+  return [
+    '        <nav class="series-nav" aria-label="Chapter navigation">',
+    navLink(prev, 'prev', '&larr; Previous'),
+    next ? navLink(next, 'next', 'Next &rarr;')
+         : '  <a class="next" href="' + s.url + '"><span class="series-nav-label">End of series</span>' +
+           'Back to overview</a>',
+    '        </nav>'
+  ].filter(Boolean).join('\n');
+}
+
+// Sidebar with all posts and the chapters of each series; `current` (a post or chapter)
+// is the one being shown in full.
 function renderPostIndex(posts, current) {
   return [
-    '        <aside class="post-index" aria-label="All posts">',
-    '          <h2>All posts</h2>',
-    '          <ul>',
+    '        <aside class="post-index toc-side" aria-label="All posts">',
+    '          <div class="toc-bar">',
+    '            <h2>All posts</h2>',
+    '            ' + SIDEBAR_TOGGLE,
+    '          </div>',
+    '          <ul class="toc-body">',
     posts.map(p => [
       '            <li' + (p === current ? ' class="current"' : '') + '>',
       '              <a href="' + p.url + '"' + (p === current ? ' aria-current="page"' : '') + '>' +
         esc(p.title) + '</a>' + (p.kind === 'series' ? partsBadge(p) : '') + draftBadge(p),
       '              ' + renderDate(p.sortDate),
+      p.kind === 'series' ? renderChapterList(p, { current }) : '',
       '            </li>'
-    ].join('\n')).join('\n'),
+    ].filter(Boolean).join('\n')).join('\n'),
     '          </ul>',
     '        </aside>'
   ].join('\n');
 }
 
-// Blog page: newest post (or series overview) in full, with an index of all
-// posts beside it (above it on narrow screens). Bodies use root-relative paths,
-// so they work as-is on blog.html.
+// Newest chapter of a series; of several with the same date, the last one
+function latestChapter(s) {
+  return s.chapters.reduce((latest, c) => c.date >= latest.date ? c : latest);
+}
+
+// Blog page: newest post (or newest chapter of the newest series) in full, with an
+// index of all posts beside it (between title and text on narrow screens). Bodies use root-relative
+// paths, so they work as-is on blog.html.
 function renderBlogContent(posts) {
   if (!posts.length) return '\n      <p class="blog-intro">No posts yet.</p>\n      ';
-  const latest = posts[0];
-  const isSeries = latest.kind === 'series';
+  const series = posts[0].kind === 'series' ? posts[0] : null;
+  const latest = series ? latestChapter(series) : posts[0];
   return [
     '',
-    '      <div class="blog-layout">',
-    renderPostIndex(posts, latest),
-    '        <article class="post post-featured">',
-    isSeries ? '          <p class="series-kicker">Series' + partsBadge(latest) + '</p>' : '',
+    '      <article class="post">',
+    '      <div class="toc-layout">',
+    '        <header class="toc-head">',
+    series ? '          <p class="series-kicker">Part ' + latest.num + ' of ' + series.chapters.length +
+             ' in <a href="' + series.url + '">' + esc(series.title) + '</a></p>' : '',
+    '          <h1><a href="' + latest.url + '">' + esc(latest.title) + '</a>' + draftBadge(latest) + '</h1>',
     '          ' + renderDate(latest.date),
-    '          <h2 class="post-title"><a href="' + latest.url + '">' + esc(latest.title) + '</a>' +
-      draftBadge(latest) + '</h2>',
     '          ' + renderTags(latest.tags),
-    isSeries ? renderSeriesOverview(latest)
-             : '          <div class="post-body">\n' + latest.html + '\n          </div>',
-    '        </article>',
+    '        </header>',
+    renderPostIndex(posts, latest),
+    '        <div class="toc-main">',
+    '          <div class="post-body">\n' + latest.html + '\n          </div>',
+    series ? renderChapterNav(series, latest) : '',
+    '        </div>',
     '      </div>',
+    '      </article>',
     '      '
   ].filter(Boolean).join('\n');
 }
 
 // Post pages drop the name, affiliations and avatar from the header; they reappear
-// as an author card at the end of the post (before the AI statement, if any).
+// as an author card at the end of the post, before the AI statement (if any) and changelog.
 function moveAuthorToPostEnd(html) {
   // Same name/affiliation markup as the header, superscripts included
   const nameSup = (html.match(/class="brand-name-link">[\s\S]*?<\/a>(<sup>[\s\S]*?<\/sup>)/) || [, ''])[1];
@@ -588,9 +622,8 @@ function moveAuthorToPostEnd(html) {
     '          </div>',
     '        </aside>'
   ].filter(Boolean).join('\n') + '\n';
-  return html.includes('<footer class="ai-statement">')
-    ? html.replace('        <footer class="ai-statement">', () => card + '        <footer class="ai-statement">')
-    : html.replace('      </article>', () => card + '      </article>');
+  const next = html.match(/ *<footer class="ai-statement">| *<section class="changelog"| *<\/article>/)[0];
+  return html.replace(next, () => card + next);
 }
 
 // Link previews: the first figure of a page on a white 1200x630 card. Social sites do not
@@ -697,8 +730,8 @@ function renderPostPage(template, p) {
     '        <div class="post-body">',
     p.html,
     '        </div>',
-    renderChangelog(p.versions),
-    renderAiStatement()
+    renderAiStatement(),
+    renderChangelog(p.versions)
   ].filter(Boolean).join('\n') });
 }
 
@@ -716,12 +749,6 @@ function renderSeriesPage(template, s) {
 }
 
 function renderChapterPage(template, s, c) {
-  const prev = s.chapters[c.num - 2];
-  const next = s.chapters[c.num];
-  const navLink = (ch, cls, label) => ch
-    ? '  <a class="' + cls + '" href="' + ch.url + '"><span class="series-nav-label">' + label +
-      '</span>' + esc(ch.title) + '</a>'
-    : '';
   return renderPage(template, {
     hidden: s.hidden || c.hidden, url: c.url, title: c.title + ' · ' + s.title, desc: c.summary || s.summary || c.title,
     date: c.date, modified: c.modified, tags: c.tags, series: s, part: c.num,
@@ -735,14 +762,9 @@ function renderChapterPage(template, s, c) {
         '        <div class="post-body">',
         c.html,
         '        </div>',
-        renderChangelog(c.versions),
         s.aiStatement,
-        '        <nav class="series-nav" aria-label="Chapter navigation">',
-        navLink(prev, 'prev', '&larr; Previous'),
-        next ? navLink(next, 'next', 'Next &rarr;')
-             : '  <a class="next" href="' + s.url + '"><span class="series-nav-label">End of series</span>' +
-               'Back to overview</a>',
-        '        </nav>'
+        renderChangelog(c.versions),
+        renderChapterNav(s, c)
       ])
     ].filter(Boolean).join('\n')
   });
@@ -798,8 +820,8 @@ function renderSeriesAllPage(template, series) {
           '          </div>',
           '        </section>'
         ].join('\n'),
-        renderChangelog(seriesVersions(s)),
-        s.aiStatement
+        s.aiStatement,
+        renderChangelog(seriesVersions(s))
       ])
     ].filter(Boolean).join('\n')
   });

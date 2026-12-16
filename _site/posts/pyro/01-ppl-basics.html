@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>What is Probabilistic Programming? · Probabilistic Programming &amp; Variational Inference with Pyro - Pascal Wullschleger</title>
-  <meta name="description" content="This article is intended as my way to learn Pyro, though it may be useful for someone else.">
+  <meta name="description" content="This post is intended as my way to learn Pyro, though it may be useful for someone else.">
   <meta name="author" content="Pascal Wullschleger">
   <link rel="canonical" href="https://wullli.github.io/posts/pyro/01-ppl-basics.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="What is Probabilistic Programming? · Probabilistic Programming &amp; Variational Inference with Pyro">
-  <meta property="og:description" content="This article is intended as my way to learn Pyro, though it may be useful for someone else.">
+  <meta property="og:description" content="This post is intended as my way to learn Pyro, though it may be useful for someone else.">
   <meta property="og:url" content="https://wullli.github.io/posts/pyro/01-ppl-basics.html">
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +33,7 @@
   <meta property="article:tag" content="pyro">
   <meta property="article:tag" content="probabilistic programming">
   <meta property="article:tag" content="bayesian inference">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"What is Probabilistic Programming? · Probabilistic Programming & Variational Inference with Pyro","description":"This article is intended as my way to learn Pyro, though it may be useful for someone else.","image":"https://wullli.github.io/images/previews/bayes_family_tree.png","url":"https://wullli.github.io/posts/pyro/01-ppl-basics.html","mainEntityOfPage":"https://wullli.github.io/posts/pyro/01-ppl-basics.html","datePublished":"2026-12-16","dateModified":"2026-12-16","author":{"@type":"Person","name":"Pascal Wullschleger","url":"https://wullli.github.io/"},"keywords":"pyro, probabilistic programming, bayesian inference","inLanguage":"en","isPartOf":{"@type":"Blog","name":"Probabilistic Programming & Variational Inference with Pyro","url":"https://wullli.github.io/posts/pyro.html"},"position":1}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"What is Probabilistic Programming? · Probabilistic Programming & Variational Inference with Pyro","description":"This post is intended as my way to learn Pyro, though it may be useful for someone else.","image":"https://wullli.github.io/images/previews/bayes_family_tree.png","url":"https://wullli.github.io/posts/pyro/01-ppl-basics.html","mainEntityOfPage":"https://wullli.github.io/posts/pyro/01-ppl-basics.html","datePublished":"2026-12-16","dateModified":"2026-12-16","author":{"@type":"Person","name":"Pascal Wullschleger","url":"https://wullli.github.io/"},"keywords":"pyro, probabilistic programming, bayesian inference","inLanguage":"en","isPartOf":{"@type":"Blog","name":"Probabilistic Programming & Variational Inference with Pyro","url":"https://wullli.github.io/posts/pyro.html"},"position":1}</script>
   <link rel="stylesheet" href="../../katex/katex.min.css">
 </head>
 <body>
@@ -68,7 +68,7 @@
   <main>
     <div class="container">
       <article class="post">
-        <div class="blog-layout toc-layout">
+        <div class="toc-layout">
           <header class="toc-head">
         <h1>What is Probabilistic Programming? <span class="draft-badge">Draft</span></h1>
         <time class="post-date" datetime="2026-12-16">16 December 2026</time>
@@ -155,7 +155,7 @@ declarative tools for distributions, sampling procedures, evidence etc. and stan
 such that you can run arbitrary probabilistic models. In Prolog, we would define facts and rules: a deterministic model,
 while in Pyro we define a probabilistic model.
 Likewise, when running a query in Prolog, the engine performs backtracking automatically (thus inferring the solution). The equivalent in Pyro is the inference via, e.g., stochastic variational inference (SVI). </p>
-<p>This article is my way of learning the fundamentals of Pyro,
+<p>This post is my way of learning the fundamentals of Pyro,
 by documenting my understanding along the way and coming up with examples for myself.</p>
 <h2 id="example-are-you-related-to-thomas-bayes">Example: Are you related to Thomas Bayes?</h2>
 <p>Consider the following example (fictional): You want to infer whether you share a common ancestor with Thomas Bayes. However, you are unsure if your father (William Bayes) is the son of Thomas Bayes&#39; brother Nathaniel, or descended from another Bayes family. Still, you have estimates for how likely the relationship is: Let&#39;s assume Nathaniel was one of only two men named Bayes of fathering age in the area where William grew up, the other belonging to an unrelated Bayes family. Refer to Figure (a) below for an overview.</p>
@@ -209,7 +209,9 @@ Calling <code>model()</code> will result in one sample from the model.</p>
 <span class="hljs-keyword">from</span> pyro.optim <span class="hljs-keyword">import</span> Adam
 </code></pre></details><pre><code class="hljs language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">model</span>():
     nathaniel = pyro.sample(<span class="hljs-string">&quot;nathaniel_is_father&quot;</span>, dist.Bernoulli(<span class="hljs-number">0.6</span>))
-    p_match = torch.where(nathaniel.<span class="hljs-built_in">bool</span>(), torch.tensor(<span class="hljs-number">0.3</span>), torch.tensor(<span class="hljs-number">0.01</span>))
+    p_match = torch.where(
+        nathaniel.<span class="hljs-built_in">bool</span>(), torch.tensor(<span class="hljs-number">0.3</span>), torch.tensor(<span class="hljs-number">0.01</span>)
+    )
     pyro.sample(<span class="hljs-string">&quot;dna_match&quot;</span>, dist.Bernoulli(p_match), obs=torch.tensor(<span class="hljs-number">1.0</span>))
 </code></pre></div>
 <h3>The guide</h3>
@@ -250,12 +252,6 @@ So far we treated SVI and the ELBO as a black box that moves the guide closer to
 In the next part we look at why we need them in the first place and what the ELBO actually optimizes.</p>
 
         </div>
-        <section class="changelog" aria-label="Changelog">
-          <p class="changelog-title">Changelog</p>
-          <ol reversed>
-            <li><span class="version-num">v1</span><time class="post-date" datetime="2026-12-16">16 December 2026</time><span>First published.</span></li>
-          </ol>
-        </section>
         <aside class="post-author" aria-label="Author">
           <a href="../../index.html" class="nav-avatar"><img src="../../images/me.jpeg" alt="Pascal Wullschleger"></a>
           <div class="post-author-text">
@@ -267,6 +263,12 @@ In the next part we look at why we need them in the first place and what the ELB
         <footer class="ai-statement">
 <p style="text-align: center;"><strong>AI statement</strong></p><p>Initial drafts for content and code were written by me. Claude Code with Opus 5.5 was used for the following: Creating figures, rephrasing and refining text, reviewing and challenging ideas for examples.</p>
         </footer>
+        <section class="changelog" aria-label="Changelog">
+          <p class="changelog-title">Changelog</p>
+          <ol reversed>
+            <li><span class="version-num">v1</span><time class="post-date" datetime="2026-12-16">16 December 2026</time><span>First published.</span></li>
+          </ol>
+        </section>
         <nav class="series-nav" aria-label="Chapter navigation">
   <a class="next" href="../../posts/pyro/02-svi.html"><span class="series-nav-label">Next &rarr;</span>Variational Inference</a>
         </nav>

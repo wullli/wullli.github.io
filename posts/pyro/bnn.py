@@ -31,19 +31,37 @@ def forward(x: torch.Tensor,
 
 def guide(x: torch.Tensor, y: torch.Tensor | None = None):
     weights_hidden_loc = pyro.param("w_h_loc", torch.randn(IN_DIM, DIM))
-    weights_hidden_scale = pyro.param("w_h_scale", torch.full((IN_DIM, DIM), 0.1), constraint=constraints.positive)
+    weights_hidden_scale = pyro.param(
+        "w_h_scale", torch.full((IN_DIM, DIM), 0.1),
+        constraint=constraints.positive,
+    )
 
     weights_out_loc = pyro.param("w_o_loc", torch.randn(DIM, OUT_DIM))
-    weights_out_scale = pyro.param("w_o_scale", torch.full((DIM, OUT_DIM), 0.1), constraint=constraints.positive)
+    weights_out_scale = pyro.param(
+        "w_o_scale", torch.full((DIM, OUT_DIM), 0.1),
+        constraint=constraints.positive,
+    )
 
     bias_h_loc = pyro.param("b_h_loc", torch.full((DIM,), 0.0))
-    bias_h_scale = pyro.param("b_h_scale", torch.full((DIM,), 0.05), constraint=constraints.positive)
+    bias_h_scale = pyro.param(
+        "b_h_scale", torch.full((DIM,), 0.05),
+        constraint=constraints.positive,
+    )
 
     bias_o_loc = pyro.param("b_o_loc", torch.full((1,), 0.0))
-    bias_o_scale = pyro.param("b_o_scale", torch.full((1,), 0.05), constraint=constraints.positive)
+    bias_o_scale = pyro.param(
+        "b_o_scale", torch.full((1,), 0.05),
+        constraint=constraints.positive,
+    )
 
-    pyro.sample("w_h", dist.Normal(weights_hidden_loc, weights_hidden_scale).to_event(2))
-    pyro.sample("w_o", dist.Normal(weights_out_loc, weights_out_scale).to_event(2))
+    pyro.sample(
+        "w_h",
+        dist.Normal(weights_hidden_loc, weights_hidden_scale).to_event(2),
+    )
+    pyro.sample(
+        "w_o",
+        dist.Normal(weights_out_loc, weights_out_scale).to_event(2),
+    )
     pyro.sample("b_h", dist.Normal(bias_h_loc, bias_h_scale).to_event(1))
     pyro.sample("b_o", dist.Normal(bias_o_loc, bias_o_scale).to_event(1))
 
@@ -82,25 +100,38 @@ def evaluate(x_test, y_test):
     x_test_tensor = torch.as_tensor(x_test).float()
     y_test_tensor = torch.as_tensor(y_test).float().detach().numpy()
 
-    predictive = Predictive(model, guide=guide, num_samples=500)(x_test_tensor, None)
+    predictive = Predictive(model, guide=guide, num_samples=500)(
+        x_test_tensor, None
+    )
 
 
-    y_pred_scores = np.array([score(y_pred_p, y_test_tensor) for y_pred_p in predictive["p"]])
+    y_pred_scores = np.array([
+        score(y_pred_p, y_test_tensor) for y_pred_p in predictive["p"]
+    ])
 
     ci_lower = np.percentile(y_pred_scores, 2.5)
     ci_upper = np.percentile(y_pred_scores, 97.5)
 
     mean_score = score(predictive["p"].mean(dim=0), y_test_tensor)
-    return mean_score, (ci_lower, ci_upper), y_pred_scores, predictive["p"].numpy()
+    return (
+        mean_score,
+        (ci_lower, ci_upper),
+        y_pred_scores,
+        predictive["p"].numpy(),
+    )
 
 
 def predict_grid(scaler, x, resolution=80, num_boundaries=40):
     glucose = np.linspace(x[:, 0].min(), x[:, 0].max(), resolution)
     age = np.linspace(x[:, 1].min(), x[:, 1].max(), resolution)
     glucose_grid, age_grid = np.meshgrid(glucose, age)
-    grid = scaler.transform(np.column_stack([glucose_grid.ravel(), age_grid.ravel()]))
+    grid = scaler.transform(
+        np.column_stack([glucose_grid.ravel(), age_grid.ravel()])
+    )
 
-    predictive = Predictive(model, guide=guide, num_samples=500)(torch.as_tensor(grid).float(), None)
+    predictive = Predictive(model, guide=guide, num_samples=500)(
+        torch.as_tensor(grid).float(), None
+    )
     p = predictive["p"].numpy().reshape(-1, resolution, resolution)
     return glucose, age, p.mean(axis=0), p.std(axis=0), p[:num_boundaries]
 
@@ -122,22 +153,29 @@ def main():
     y_test = (y_test == "tested_positive").astype(int)
 
     pyro.clear_param_store()
-    guide(torch.as_tensor(x_train_scaled).float())  # initializes the variational parameters in the param store
+    # initializes the variational parameters in the param store
+    guide(torch.as_tensor(x_train_scaled).float())
 
     f1, ci, scores_before, p_before = evaluate(x_test_scaled, y_test)
-    print(f"F1 score before: {f1}, 95% interval: [{ci[0]}, {ci[1]}]")
+    print(f"F1 score before: {f1}\n95% interval: [{ci[0]}, {ci[1]}]")
 
     fit(x_train_scaled, y_train)
 
     f1, ci, scores_after, p_after = evaluate(x_test_scaled, y_test)
-    print(f"F1 score after: {f1}, 95% interval: [{ci[0]}, {ci[1]}]")
+    print(f"F1 score after: {f1}\n95% interval: [{ci[0]}, {ci[1]}]")
 
     p_superior = (scores_after[:, None] > scores_before[None, :]).mean()
     print(f"P(after > before): {p_superior}")
 
-    glucose, age, p_mean, p_std, p_samples = predict_grid(scaler, np.vstack([x_train, x_test]))
-    np.savez(PREDICTIVE_PATH, p_before=p_before, p_after=p_after, y_test=y_test, x_test=x_test,
-             glucose=glucose, age=age, p_mean=p_mean, p_std=p_std, p_samples=p_samples)
+    glucose, age, p_mean, p_std, p_samples = predict_grid(
+        scaler, np.vstack([x_train, x_test])
+    )
+    np.savez(
+        PREDICTIVE_PATH,
+        p_before=p_before, p_after=p_after, y_test=y_test, x_test=x_test,
+        glucose=glucose, age=age,
+        p_mean=p_mean, p_std=p_std, p_samples=p_samples,
+    )
 
 
 if __name__ == "__main__":
