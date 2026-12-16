@@ -1,0 +1,43 @@
+\documentclass[border=4pt]{standalone}
+\input{_preamble}
+% \panel{x offset}{caption}{curve 1}{label 1}{curve 2}{label 2}{curve 3}{label 3}:
+% response curves over ability \x in [-4, 4]; 1 ability unit is 44px, probability 1 is 220px.
+\newcommand{\curve}[2]{%
+  \draw[#1] plot ({44*\x}, {-220/(1 + exp(-(#2)))});}
+\newcommand{\legendrow}[3]{%
+  \draw[#1] (92, #2) -- (116, #2);
+  \node[anchor=west, font=\fsSmall, inner sep=0pt] at (122, #2) {#3};}
+\newcommand{\panel}[8]{%
+  \begin{scope}[xshift=#1*0.75pt]
+    \foreach \t in {-4, -2, 0, 2, 4} {
+      \draw[gridline] (44*\t, 0) -- (44*\t, -220);
+      \node[tick, anchor=north] at (44*\t, 5) {$\t$};
+    }
+    \foreach \p in {0, 0.5, 1} \draw[gridline] (-176, -220*\p) -- (176, -220*\p);
+    \draw[edge] (-176, 0) rectangle (176, -220);
+    \curve{low}{#3}
+    \curve{mid}{#5}
+    \curve{high}{#7}
+    \legendrow{low}{-56}{#4}
+    \legendrow{mid}{-36}{#6}
+    \legendrow{high}{-16}{#8}
+    \node[text=muted] at (0, 34) {ability $\theta_j$};
+    \node[caption] at (0, 66) {#2};
+  \end{scope}}
+\begin{document}
+\begin{tikzpicture}[px, domain=-4:4, samples=121,
+    gridline/.style={draw=panel, line width=0.75pt},
+    tick/.style={text=muted, font=\fsSmall, inner sep=0pt},
+    low/.style={draw=unit, line width=1.5pt, dash pattern=on 1.5pt off 2pt},
+    mid/.style={draw=ink, line width=1.5pt},
+    high/.style={draw=accent, line width=1.5pt, dash pattern=on 5pt off 2.5pt}]
+
+  \foreach \p in {0, 0.5, 1} \node[tick, anchor=east] at (36, -220*\p) {\p};
+  \node[text=muted, rotate=90] at (0, -110) {P(correct answer)};
+
+  \panel{219}{(a) Difficulty $\beta_i$}
+    {\x + 1}{$\beta_i = -1$}{\x}{$\beta_i = 0$}{\x - 1}{$\beta_i = 1$}
+  \panel{617}{(b) Discrimination $a_i$}
+    {0.5*\x}{$a_i = 0.5$}{\x}{$a_i = 1$}{2*\x}{$a_i = 2$}
+\end{tikzpicture}
+\end{document}

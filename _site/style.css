@@ -44,6 +44,12 @@
   --m-lik:   #b8680a;
   --m-ev:    #6f42c1;
   --m-par:   #ad1457;
+  /* IRT concepts, also used in code: keep away from --code-* */
+  --m-abil:  #066357;
+  --m-diff:  #6f2f10;
+  --m-disc:  #846c1b;
+  --m-item:  #267a08;
+  --m-ann:   #c519ab;
 
   --sz-xs:   11.5px;
   --sz-sm:   13px;
@@ -93,6 +99,11 @@
     --m-lik:   #f0a850;
     --m-ev:    #b39af0;
     --m-par:   #f06fa0;
+    --m-abil:  #0fd4bb;
+    --m-diff:  #b7784a;
+    --m-disc:  #e2e941;
+    --m-item:  #37981b;
+    --m-ann:   #dd56b8;
   }
 }
 
@@ -135,6 +146,11 @@
   --m-lik:   #f0a850;
   --m-ev:    #b39af0;
   --m-par:   #f06fa0;
+  --m-abil:  #0fd4bb;
+  --m-diff:  #b7784a;
+  --m-disc:  #e2e941;
+  --m-item:  #37981b;
+  --m-ann:   #dd56b8;
 }
 
 /* === Reset === */
@@ -663,6 +679,21 @@ a.cite-ref:visited { color: var(--accent); }
 .bib-v  { color: var(--hl-string); }
 .bib-n  { color: var(--hl-num); }
 
+/* === Publication entry in a post ({% paper "bibkey" %}): undo the .post-body text styles === */
+.post-paper {
+  margin: 1.4rem 0;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.post-paper .pub-entry { margin: 0; padding: 0; border: none; }
+.post-body .post-paper p { text-align: left; }
+.post-body .post-paper .pub-title { margin: 0 0 0.2rem; line-height: 1.4; }
+.post-body .post-paper .pub-authors { margin: 0 0 0.15rem; }
+.post-body .post-paper .pub-venue { margin: 0 0 0.55rem; }
+.post-paper .code-wrap { margin: 0; }
+.post-body .post-paper pre { padding: 0 2.2rem 0 0; margin: 0; background: none; border: none; }
+
 /* === Publications title bar === */
 .pub-title-bar {
   display: flex;
@@ -1022,6 +1053,23 @@ a.cite-ref:visited { color: var(--accent); }
 .post-author-text sup a:hover { color: var(--accent); }
 .post-author + .ai-statement { margin-top: 1.2rem; }
 
+.changelog {
+  margin-top: 3rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--rule);
+  font-size: var(--sz-sm);
+  color: var(--fg-muted);
+}
+.changelog-title { margin-bottom: 0.5rem; font-weight: 600; }
+.changelog ol { list-style: none; }
+.changelog li {
+  display: grid;
+  grid-template-columns: 2rem 9rem minmax(0, 1fr);
+  margin-bottom: 0.3rem;
+}
+.changelog .version-num { color: var(--accent); }
+.changelog .post-date { font-size: inherit; }
+
 .ai-statement {
   margin-top: 3rem;
   padding: 1.2rem clamp(0.75rem, 20%, 10.0rem) 0;
@@ -1092,6 +1140,11 @@ a.cite-ref:visited { color: var(--accent); }
 .m-lik { color: var(--m-lik); }
 .m-ev { color: var(--m-ev); }
 .m-par { color: var(--m-par); }
+.m-abil { color: var(--m-abil); }
+.m-diff { color: var(--m-diff); }
+.m-disc { color: var(--m-disc); }
+.m-item { color: var(--m-item); }
+.m-ann { color: var(--m-ann); }
 .post-body hr { border: none; border-top: 1px solid var(--rule); margin: 2rem 0; }
 
 .post-body blockquote {
@@ -1208,6 +1261,18 @@ footer .profile-links { gap: 1.1rem; }
   margin-top: 0.4rem;
 }
 
+/* === Website changelog (About page) === */
+.site-changelog { list-style: none; font-size: var(--sz-sm); }
+.site-changelog li {
+  display: grid;
+  grid-template-columns: 2rem 9rem minmax(0, 1fr);
+  margin-bottom: 0.3rem;
+}
+/* Only the three newest entries show; older ones stay in index.html */
+.site-changelog li:nth-child(n+4) { display: none; }
+.site-changelog .version-num { color: var(--accent); }
+.site-changelog .post-date { font-size: inherit; }
+
 /* === Section title bar (heading + right-aligned link) === */
 .recent-pubs-header {
   display: flex;
@@ -1260,6 +1325,19 @@ footer .profile-links { gap: 1.1rem; }
 .accent-dot:focus-visible::before {
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
 }
+
+/* === PDF of a series (one-page view) === */
+.print-byline, .print-source { display: none; }
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.4rem; }
+.post .title-row h1 { margin-bottom: 0; }
+.pdf-download {
+  display: flex;
+  flex-shrink: 0;
+  padding: 0.3rem;
+  border-radius: var(--radius-sm);
+}
+.pdf-download, .pdf-download:visited { color: var(--hl-num); }
+.pdf-download:hover { background: var(--bg-alt); }
 
 /* === Responsive === */
 @media (max-width: 760px) {
@@ -1315,4 +1393,95 @@ footer .profile-links { gap: 1.1rem; }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+}
+
+/* === Print (also used for the series PDFs, see renderSeriesPdf in build.js) === */
+@page {
+  size: A4;
+  margin: 20mm 18mm 22mm;
+  @bottom-center {
+    content: counter(page);
+    font: 9pt 'Source Serif 4', Georgia, serif;
+    color: #6A6A60;
+  }
+}
+@media print {
+  :root {
+    --sz-xs:   8pt;
+    --sz-sm:   9pt;
+    --sz-base: 10.5pt;
+    --sz-md:   12pt;
+    --sz-lg:   17pt;
+    --sz-xl:   24pt;
+    /* No accent color on paper; !important beats the inline values set by theme.js */
+    --accent:       black !important;
+    --accent-muted: black !important;
+    --accent-dark:  black !important;
+    --link-vis:     black !important;
+    --rule:         black;
+  }
+  .draft-badge { color: black; }
+  .post-body th, .post-body td { border-color: black; }
+  body { background: none; line-height: 1.5; overflow: visible; print-color-adjust: exact; }
+  .paper { display: block; min-height: 0; box-shadow: none; }
+  .container { max-width: none; padding: 0; }
+  main { padding: 0; }
+  .site-nav, .paper > footer, .post-back, .toc-bar, .series-all, .series-nav, .series-actions,
+  .pdf-download, .code-copy, .code-fold summary, .toc-side .toc-keywords, .toc-side .blog-tags { display: none; }
+  p { orphans: 3; widows: 3; }
+  h1, h2, h3, h4 { break-after: avoid; }
+
+  .blog-layout.toc-layout { display: block; margin: 0; }
+  .toc-head { margin-top: 25mm; }
+  .print-byline { display: block; margin: 0.8rem 0 0.2rem; }
+  .print-source { display: block; margin: 0.2rem 0 0; font-size: var(--sz-sm); }
+  .toc-side {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    margin: 14mm 0 0;
+    padding: 0;
+    font-size: var(--sz-base);
+  }
+  :root[data-toc="collapsed"] .toc-body { display: block; }
+  .toc-part > summary::after { display: none; }
+  .toc-side .toc-sections { font-size: var(--sz-sm); border-left: 0; }
+  .toc-side .toc-sections li { margin-bottom: 0.2rem; }
+
+  .toc-main, .toc-main > .series-chapter:first-child { margin-top: 0; }
+  .series-chapter { margin-top: 0; break-before: page; }
+
+  /* Section numbers (1.1, 1.1.1), the same in the contents and the chapters */
+  .toc-side .series-chapters, .toc-main { counter-reset: chapter; }
+  .toc-side .series-chapters > li, .series-chapter:has(.chapter-num) { counter-increment: chapter; counter-reset: section; }
+  .toc-side .toc-sections li, .series-chapter .post-body h3 { counter-increment: section; }
+  .series-chapter .post-body h3 { counter-reset: subsection; }
+  .series-chapter .post-body h4 { counter-increment: subsection; }
+  .series-chapter .post-body h3::before { content: counter(chapter) '.' counter(section); margin-right: 0.7em; }
+  .series-chapter .post-body h4::before {
+    content: counter(chapter) '.' counter(section) '.' counter(subsection);
+    margin-right: 0.7em;
+  }
+  .toc-side .toc-sections { padding-left: 0; }
+  .toc-side .toc-sections li { padding-left: 2.4em; }
+  .toc-side .toc-sections li::before {
+    content: counter(chapter) '.' counter(section);
+    top: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Paper has no toggles: show folded code and contents sections */
+  details::details-content { display: block; content-visibility: visible; }
+  .post-body pre { font-size: 7pt; line-height: 1.45; padding: 0.7rem 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; }
+  .code-fold, .code-wrap > pre { box-decoration-break: clone; }
+  .code-wrap, .code-fold:not(:has(> .code-collapse)) { break-inside: avoid; }
+  .post-body img, .post-body .katex-display, .post-body blockquote, .post-body tr, .csl-entry,
+  .post-author, .ai-statement, .changelog li { break-inside: avoid; }
+  .post-author { margin-top: 2rem; }
 }

@@ -10,6 +10,8 @@ HERE = Path(__file__).parent
 OUT_PATH = HERE.parents[1] / "images" / "bnn_f1_before_after.svg"
 GRID_OUT_PATH = HERE.parents[1] / "images" / "bnn_uncertainty_grid.svg"
 DIVERGING = LinearSegmentedColormap.from_list("blue_gray_red", ["#1757ac", "#efefef", "#ec4647"])
+# On the page the text column is 627pt wide, so figures up to 8.7in keep these sizes (in pt)
+plt.rcParams.update({"font.size": 9, "axes.labelsize": 10.5, "axes.titlesize": 10.5})
 SEQUENTIAL = LinearSegmentedColormap.from_list("blue", ["#ffffff", "#cce3fd", "#338ced", "#0e3d7e"])
 
 
@@ -29,7 +31,7 @@ def plot_test_points(ax, x_test, y_test):
 
 def plot_grid(data):
     glucose, age = data["glucose"], data["age"]
-    fig, (ax_mean, ax_std) = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+    fig, (ax_mean, ax_std) = plt.subplots(1, 2, figsize=(8.7, 3.7), sharey=True)
 
     mesh = ax_mean.pcolormesh(glucose, age, data["p_mean"], cmap=DIVERGING, vmin=0, vmax=1, shading="auto", rasterized=True)
     for p_sample in data["p_samples"]:

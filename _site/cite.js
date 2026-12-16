@@ -37,6 +37,8 @@ function loadLibrary() {
 
 let library;
 const CITATION = /\[(@[^\s;\]]+(?:\s*;\s*@[^\s;\]]+)*)\]/g;
+// {% paper "key" %} gets its citation number here; build.js renders the box
+const PAPER = /^(\{%\s*paper\s+["']([^"']+)["'])\s*%\}$/gm;
 const CODE = /(^(?:```|~~~)[\s\S]*?^(?:```|~~~)[ \t]*$|`[^`\n]+`)/m;
 
 function linkUrls(html) {
@@ -57,7 +59,7 @@ function citer(prefix) {
       const n = number(k.trim().slice(1), file);
       return '<a class="cite-ref" href="#' + prefix + '-' + n + '">[' + n + ']</a>';
     }).join(', ')
-  )).join('');
+  ).replace(PAPER, (_, tag, key) => tag + ' ' + number(key, file) + ' %}')).join('');
   const references = () => order.length ? new Cite(order.map(k => library.get(k)))
     .format('bibliography', { format: 'html', template: STYLE, lang: 'en-US' })
     .replace(/data-csl-entry-id="([^"]+)"/g, (m, key) => 'id="' + prefix + '-' + (order.indexOf(key) + 1) + '" ' + m)

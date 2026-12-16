@@ -42,7 +42,7 @@ def to_dense(items: np.ndarray, annotators: np.ndarray, labels: np.ndarray):
 @config_enumerate
 def model(annotator_matrix: torch.Tensor, label_matrix: torch.Tensor, mask: torch.Tensor, n_annotators: int):
     n_items, n_slots = label_matrix.shape
-    difficulties = pyro.sample("b", STANDARD_NORMAL.expand([n_items]).to_event(1))
+    difficulties = pyro.sample("beta", STANDARD_NORMAL.expand([n_items]).to_event(1))
     discriminations = pyro.sample("a", dist.LogNormal(0.0, 1.0).expand([n_items]).to_event(1))
     abilities = pyro.sample("theta", STANDARD_NORMAL.expand([n_annotators]).to_event(1))
 
@@ -51,13 +51,13 @@ def model(annotator_matrix: torch.Tensor, label_matrix: torch.Tensor, mask: torc
         with pyro.plate("slots", n_slots, dim=-1):
             p_correct = torch.sigmoid(discriminations[:, None] * (abilities[annotator_matrix] - difficulties[:, None]))
             label_probs = p_correct * latent_labels + (1 - p_correct) * (1 - latent_labels)
-            pyro.sample("y", dist.Bernoulli(probs=label_probs).mask(mask), obs=label_matrix)
+            pyro.sample("l", dist.Bernoulli(probs=label_probs).mask(mask), obs=label_matrix)
 
 
 def guide(annotator_matrix: torch.Tensor, label_matrix: torch.Tensor, mask: torch.Tensor, n_annotators: int):
     n_items = label_matrix.shape[0]
-    difficulties_loc = pyro.param("b_loc", torch.zeros(n_items))
-    difficulties_scale = pyro.param("b_scale", torch.full((n_items,), 1.0), constraint=constraints.positive)
+    difficulties_loc = pyro.param("beta_loc", torch.zeros(n_items))
+    difficulties_scale = pyro.param("beta_scale", torch.full((n_items,), 1.0), constraint=constraints.positive)
 
     discriminations_loc = pyro.param("a_loc", torch.zeros(n_items))
     discriminations_scale = pyro.param("a_scale", torch.full((n_items,), 1.0), constraint=constraints.positive)
@@ -65,7 +65,7 @@ def guide(annotator_matrix: torch.Tensor, label_matrix: torch.Tensor, mask: torc
     abilities_loc = pyro.param("theta_loc", torch.ones(n_annotators))
     abilities_scale = pyro.param("theta_scale", torch.full((n_annotators,), 1.0), constraint=constraints.positive)
 
-    pyro.sample("b", dist.Normal(difficulties_loc, difficulties_scale).to_event(1))
+    pyro.sample("beta", dist.Normal(difficulties_loc, difficulties_scale).to_event(1))
     pyro.sample("a", dist.LogNormal(discriminations_loc, discriminations_scale).to_event(1))
     pyro.sample("theta", dist.Normal(abilities_loc, abilities_scale).to_event(1))
 
@@ -104,18 +104,18 @@ def chance(n_items: int, seed: int = 0):
     return np.random.default_rng(seed).random(n_items)
 
 
-def export(label_probs: np.ndarray):
+def export(label_probs: np.ndarray, vote_shares: np.ndarray, gt_items: np.ndarray, gt_labels: np.ndarray):
     param_store = pyro.get_param_store()
     params = {
         "discriminations_loc": param_store["a_loc"],
         "discriminations_scale": param_store["a_scale"],
-        "difficulties_loc": param_store["b_loc"],
-        "difficulties_scale": param_store["b_scale"],
+        "difficulties_loc": param_store["beta_loc"],
+        "difficulties_scale": param_store["beta_scale"],
         "abilities_loc": param_store["theta_loc"],
         "abilities_scale": param_store["theta_scale"],
     }
     params = {name: value.detach().cpu().numpy() for name, value in params.items()}
-    params["label_probs"] = label_probs
+    params |= {"label_probs": label_probs, "vote_shares": vote_shares, "gt_items": gt_items, "gt_labels": gt_labels}
     np.savez(PARAMS_PATH, **params)
     return params
 
@@ -132,9 +132,10 @@ def main():
     pyro.clear_param_store()
     fit(annotator_matrix, label_matrix, mask, n_annotators)
 
-    params = export(posterior_label_probs(annotator_matrix, label_matrix, mask, n_annotators))
+    label_probs = posterior_label_probs(annotator_matrix, label_matrix, mask, n_annotators)
+    params = export(label_probs, majority_vote(items, labels), gt_items, gt_labels)
     print(f"F1 score: {evaluate(params['label_probs'], gt_items, gt_labels)}")
-    print(f"Majority vote F1 score: {evaluate(majority_vote(items, labels), gt_items, gt_labels)}")
+    print(f"Majority vote F1 score: {evaluate(params['vote_shares'], gt_items, gt_labels)}")
     print(f"Chance F1 score: {evaluate(chance(items.max() + 1), gt_items, gt_labels)}")
 
 

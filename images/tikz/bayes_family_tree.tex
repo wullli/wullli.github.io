@@ -1,4 +1,5 @@
 \documentclass[border=4pt]{standalone}
+\def\figscale{0.915}
 \input{_preamble}
 \begin{document}
 \begin{tikzpicture}[px,
@@ -30,10 +31,10 @@
   \node[observed, minimum size=69pt] (dna)    at (900, 145) {DNA\\match};
   \draw[edge, line width=1.5pt, -{Triangle[length=7pt, width=7pt]}] (father) -- (dna);
 
-  \begin{scope}[font=\fontsize{9.4}{11}\selectfont]
+  \begin{scope}[font=\fsSmall]
     \foreach \x/\title/\pn/\ps/\col in {660/P(father)/0.6/0.4/mprior, 900/P(match | father)/0.3/0.01/mlik} {
       \draw[cpt] (\x - 80, 211) rectangle (\x + 80, 291);
-      \node[font=\fontsize{9.4}{11}\selectfont\bfseries, text=\col] at (\x, 229) {\title};
+      \node[font=\fsSmall\bfseries, text=\col] at (\x, 229) {\title};
       \node[anchor=west] at (\x - 66, 253) {Nathaniel};
       \node[anchor=east] at (\x + 66, 253) {\pn};
       \node[anchor=west] at (\x - 66, 273) {stranger};

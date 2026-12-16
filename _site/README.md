@@ -13,13 +13,37 @@ Series: a folder `posts/<series>/` with `_series.md` (copy `posts/_series_templa
 body is the overview intro) plus one file per chapter, ordered by filename (`01-intro.md`, ...).
 Chapters need `title`; `date`/`tags` default to the series'. Builds an overview
 (`posts/<series>.html`), one page per chapter with prev/next, and `posts/<series>/all.html`
-with every chapter on one page. The series is a single entry on the blog, dated by its newest chapter.
+with every chapter on one page. That page has a button for a PDF of the series
+(`posts/<series>/<series>.pdf`), printed at build time with headless Chrome and the `@media print`
+rules in `style.css`. This needs Chrome or Chromium (`CHROME_PATH` if it is not on the PATH); PDFs
+are cached in `.pdf-cache/`, so only changed series print again. The series is a single entry on the blog, dated by its newest chapter.
 
 `posts/_ai_statement.md` is shown at the end of every post. A series can override it with
 `posts/<series>/_ai_statement.md`, used on all of its chapters and the one-page view.
 
+Every post and chapter ends with a changelog. Version 1 ("First published.", on `date`)
+is automatic. A series also has its own version, shown on its one-page view:
+version 1 is the `date` in `_series.md`, and every later change to a part adds one ("Part 1: ...").
+Changes on the same day share one version, in posts and in series.
+For a later change, add a line to the front matter, oldest first:
+
+```yaml
+changelog:
+  - 2026-11-02: Fixed the sign of the KL term.
+  - 2026-12-01: Added a section on priors.
+```
+
+Drafts, including chapters of a draft series, show only version 1. A changelog entry in a draft
+stops the build, so add entries after publishing and set `date` to the publication date. The newest entry also sets the modified date in the page metadata and sitemap.
+
 Code blocks get a copy button; ```` ```python fold-imports ```` collapses leading import lines
 (still included when copying).
+
+`{% paper "bibkey" %}` on its own line shows that entry of `publications.bib` the same way
+as the Publications page, with its citation number from the text.
+
+Semantic colors: `\cabil`, `\cdiff`, `\cdisc`, `\citem` and `\cann` color IRT quantities in math
+and in prose (`\cabil{ability}`); ```` ```python irt ```` colors the matching names in code.
 
 Figures are TikZ: `images/tikz/<name>.tex` (a `standalone` document that `\input`s
 `_preamble.tex`) is rendered at build time to `images/<name>.svg`, so posts use

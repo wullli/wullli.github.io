@@ -6,6 +6,7 @@ const path   = require('path');
 const vm     = require('vm');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
+const { pathToFileURL } = require('url');
 const { Marked } = require('marked');
 const { markedHighlight } = require('marked-highlight');
 const hljs = require('highlight.js');
@@ -16,11 +17,39 @@ const { cite, citer } = require('./cite');
 const marked = new Marked(markedHighlight({
   emptyLangClass: 'hljs',
   langPrefix: 'hljs language-',
-  highlight(code, lang) {
+  highlight(code, lang, info) {
     const language = hljs.getLanguage(lang) ? lang : 'plaintext';
-    return hljs.highlight(code, { language }).value;
+    const html = hljs.highlight(code, { language }).value;
+    return isIrt(info) ? colorIrtNames(html) : html;
   }
 }));
+// ```python irt: colors the names of the IRT quantities like \cabil{...} etc. do in math.
+// Their colors (--m-* in style.css) keep away from the syntax colors (--code-*).
+const isIrt = info => /\sirt(\s|$)/.test(info);
+const IRT_NAMES = [
+  ['m-abil', /^(abilities|theta)(_loc|_scale)?$/],
+  ['m-diff', /^(difficulties|beta)(_loc|_scale)?$/],
+  ['m-disc', /^(discriminations|a)(_loc|_scale)?$/],
+  ['m-item', /^(n_|sorted_|gt_)?items$/],
+  ['m-ann',  /^(n_)?annotators$|^annotator_matrix$/],
+];
+// Strings are colored only if the whole string is a name ("theta"), not words in a message
+function colorIrtNames(html) {
+  const color = name => {
+    const hit = IRT_NAMES.find(([, re]) => re.test(name));
+    return hit ? '<span class="' + hit[0] + '">' + name + '</span>' : name;
+  };
+  const open = [];
+  return html.split(/(<[^>]*>)/).map(part => {
+    if (part.startsWith('</')) { open.pop(); return part; }
+    if (part.startsWith('<'))  { open.push(part); return part; }
+    if (/hljs-comment/.test(open.at(-1))) return part;
+    if (/hljs-string/.test(open.at(-1))) {
+      return part.replace(/^(&quot;|&#x27;)(\w+)\1$/, (_, quote, name) => quote + color(name) + quote);
+    }
+    return part.replace(/(?<![.&\w])[A-Za-z_]\w*/g, color);
+  }).join('');
+}
 // ```python fold-imports: leading import lines go in a collapsed <details> above
 // the rest. ```python collapsed: the whole block starts closed (combines with
 // fold-imports). The copy button (code.js) still copies the whole block.
@@ -40,7 +69,8 @@ marked.use({
     const lang = token.lang.match(/\S*/)[0];
     const language = hljs.getLanguage(lang) ? lang : 'plaintext';
     token.foldCount = n;
-    token.foldHtml  = hljs.highlight(lines.slice(0, n).join('\n'), { language }).value;
+    const imports   = hljs.highlight(lines.slice(0, n).join('\n'), { language }).value;
+    token.foldHtml  = isIrt(token.lang) ? colorIrtNames(imports) : imports;
     token.text      = lines.slice(n).join('\n').replace(/^\n+/, '');
   },
   renderer: {
@@ -74,8 +104,28 @@ marked.use(markedKatex({
     '\\clik':   '\\htmlClass{m-lik}{#1}',
     '\\cev':    '\\htmlClass{m-ev}{#1}',
     '\\cpar':   '\\htmlClass{m-par}{#1}',
+    '\\cabil':  '\\htmlClass{m-abil}{#1}',
+    '\\cdiff':  '\\htmlClass{m-diff}{#1}',
+    '\\cdisc':  '\\htmlClass{m-disc}{#1}',
+    '\\citem':  '\\htmlClass{m-item}{#1}',
+    '\\cann':   '\\htmlClass{m-ann}{#1}',
   },
 }));
+// The IRT macros also work in prose: \cabil{ability}
+marked.use({
+  extensions: [{
+    name: 'semanticColor',
+    level: 'inline',
+    start: src => src.match(/\\c(abil|diff|disc|item|ann)\{/)?.index,
+    tokenizer(src) {
+      const m = src.match(/^\\c(abil|diff|disc|item|ann)\{([^{}]*)\}/);
+      if (m) return { type: 'semanticColor', raw: m[0], cls: 'm-' + m[1], tokens: this.lexer.inlineTokens(m[2]) };
+    },
+    renderer(token) {
+      return '<span class="' + token.cls + '">' + this.parser.parseInline(token.tokens) + '</span>';
+    }
+  }]
+});
 const KATEX_CSS = 'katex/katex.min.css';
 const hasMath = html => html.includes('class="katex');
 // Adds the KaTeX stylesheet to <head>; prefix is the path back to the site root
@@ -171,12 +221,24 @@ function inject(html, startMarker, endMarker, content) {
 // --- Blog posts ---
 
 // Parses a leading "---\nkey: value\n---" block. Returns { meta, body }.
+// Indented "- YYYY-MM-DD: text" lines below "changelog:" become meta.changelog.
 function parseFrontMatter(src, file) {
   const m = src.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
   if (!m) throw new Error(file + ': missing front matter (--- title/date/summary ---)');
   const meta = {};
+  let key = '';
   m[1].split(/\r?\n/).forEach(line => {
     const kv = line.match(/^(\w+):\s*(.*)$/);
+    if (kv) key = kv[1];
+    if (key === 'changelog') {
+      if (kv) meta.changelog = [];
+      const entry = line.match(/^\s*-\s+(\d{4}-\d{2}-\d{2}):\s*(\S.*)$/);
+      if (entry) meta.changelog.push({ date: entry[1], text: entry[2].trim() });
+      else if (kv ? kv[2].trim() : line.trim()) {
+        throw new Error(file + ': changelog entries need the form "  - YYYY-MM-DD: what changed", got: ' + line);
+      }
+      return;
+    }
     if (kv) meta[kv[1]] = kv[2].replace(/^(["'])(.*)\1$/, '$2').trim();
   });
   return { meta, body: src.slice(m[0].length) };
@@ -185,11 +247,23 @@ function parseFrontMatter(src, file) {
 // {% include "name" %} → contents of that file, resolved next to the Markdown
 // file. Inserted verbatim, so wrap it in a code fence to show source code.
 function expandIncludes(body, file) {
-  return body.replace(/\{%\s*include\s+["']([^"']+)["']\s*%\}/g, (_, name) => {
+  return body.replace(/^\{%\s*paper\s+["']([^"']+)["']\s+(\d+)\s*%\}$/gm, (_, key, num) => renderPaper(key, num, file))
+    .replace(/\{%\s*include\s+["']([^"']+)["']\s*%\}/g, (_, name) => {
     const target = path.join(path.dirname(file), name);
     if (!fs.existsSync(target)) throw new Error(file + ': include not found: ' + target);
     return fs.readFileSync(target, 'utf8').replace(/\n+$/, '');
   });
+}
+
+// {% paper "bibkey" %} (numbered by cite.js) → the paper's entry as on the Publications
+// page, with the number used in the text. The abstract is left out of the BibTeX, and
+// <code> lets the copy button (code.js) find it.
+function renderPaper(key, num, file) {
+  const entry = entries.find(e => e.citationKey === key);
+  if (!entry) throw new Error(file + ': unknown paper key ' + key);
+  const { ABSTRACT, ...entryTags } = entry.entryTags;
+  return '<div class="post-paper">\n' + renderEntry({ ...entry, entryTags }, linkMap[key], num)
+    .replace('<pre>', '<pre><code>').replace('</pre>', '</code></pre>') + '\n</div>';
 }
 
 // Reads one Markdown file. Missing date/tags fall back to `defaults` (a series,
@@ -202,9 +276,16 @@ function loadMarkdown(file, defaults = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) {
     throw new Error(file + ': front matter needs "date: YYYY-MM-DD"');
   }
+  const draft = meta.draft === 'true' || !!defaults.draft;
+  if (draft && meta.changelog?.length) {
+    throw new Error(file + ': a draft cannot have changelog entries, add them after publishing');
+  }
+  const versions = loadVersions(meta.changelog, date, file);
   return {
     title:   meta.title,
     date,
+    versions,
+    modified: versions.at(-1).date,
     summary: meta.summary || '',
     tags:    meta.tags ? meta.tags.split(',').map(t => t.trim()).filter(Boolean) : (defaults.tags || []),
     draft:   meta.draft === 'true',
@@ -212,6 +293,44 @@ function loadMarkdown(file, defaults = {}) {
     html:    marked.parse(body),
     source:  { raw, file }
   };
+}
+
+// The first entry is the publication on `date`, followed by the changelog, oldest first.
+// Drafts (and chapters of a draft series) have only the first.
+function loadVersions(changelog = [], date, file) {
+  const versions = [{ date, text: 'First published.' }, ...changelog];
+  versions.forEach((v, i) => {
+    if (i && v.date < versions[i - 1].date) {
+      throw new Error(file + ': changelog must be oldest first and not start before "date" (' + v.date + ')');
+    }
+  });
+  return versions;
+}
+
+// Changelog at the end of a post, chapter or one-page view, newest version first.
+// Changes on the same day share one version.
+function renderChangelog(changes) {
+  const days = [...new Set(changes.map(c => c.date))];
+  return [
+    '        <section class="changelog" aria-label="Changelog">',
+    '          <p class="changelog-title">Changelog</p>',
+    '          <ol reversed>',
+    days.map((day, i) => '            <li><span class="version-num">v' + (i + 1) + '</span>' +
+      renderDate(day) + '<span>' + changes.filter(c => c.date === day)
+        .map(c => marked.parseInline(c.text)).join('<br>') + '</span></li>').reverse().join('\n'),
+    '          </ol>',
+    '        </section>'
+  ].join('\n');
+}
+
+// A series has its own version: 1 is its first publication, and every later change to a
+// part, or a part published after the series, adds one (one per day, see renderChangelog).
+function seriesVersions(s) {
+  const changes = s.chapters.flatMap(c => c.versions
+    .filter((v, i) => i > 0 || v.date > s.date)
+    .map(v => ({ ...v, text: 'Part ' + c.num + ': ' + v.text })));
+  const [first, ...own] = s.versions;
+  return [first, ...[...own, ...changes].sort((a, b) => a.date.localeCompare(b.date))];
 }
 
 // _ai_statement.md, shown once at the end of every post, chapter and one-page view.
@@ -255,7 +374,8 @@ function loadSeries(dir) {
   const hidden = series.hidden || !shown.length;
   const s = withChapters({
     kind: 'series', slug: dir, url: POSTS_DIR + '/' + dir + '.html',
-    allUrl: POSTS_DIR + '/' + dir + '/all.html', ...series, hidden,
+    allUrl: POSTS_DIR + '/' + dir + '/all.html', pdfUrl: POSTS_DIR + '/' + dir + '/' + dir + '.pdf',
+    ...series, hidden,
     aiStatement: renderAiStatement(base)
   }, hidden ? chapters : shown);
   // Hidden chapters of a listed series get their pages from a view with every chapter
@@ -546,7 +666,7 @@ function renderPage(template, page) {
 
 function renderPostPage(template, p) {
   return renderPage(template, { hidden: p.hidden, url: p.url, title: p.title, desc: p.summary || p.title,
-                                date: p.date, tags: p.tags, main: [
+                                date: p.date, modified: p.modified, tags: p.tags, main: [
     '        <p class="post-back"><a href="blog.html">&larr; All posts</a></p>',
     '        <h1>' + esc(p.title) + draftBadge(p) + '</h1>',
     '        ' + renderDate(p.date),
@@ -554,6 +674,7 @@ function renderPostPage(template, p) {
     '        <div class="post-body">',
     p.html,
     '        </div>',
+    renderChangelog(p.versions),
     renderAiStatement()
   ].filter(Boolean).join('\n') });
 }
@@ -579,7 +700,7 @@ function renderChapterPage(template, s, c) {
     : '';
   return renderPage(template, {
     hidden: s.hidden || c.hidden, url: c.url, title: c.title + ' · ' + s.title, desc: c.summary || s.summary || c.title,
-    date: c.date, tags: c.tags, series: s, part: c.num,
+    date: c.date, modified: c.modified, tags: c.tags, series: s, part: c.num,
     main: [
       renderTocLayout(s, {
         head: ['        <h1>' + esc(c.title) + draftBadge(c) + '</h1>', '        ' + renderDate(c.date)],
@@ -590,6 +711,7 @@ function renderChapterPage(template, s, c) {
         '        <div class="post-body">',
         c.html,
         '        </div>',
+        renderChangelog(c.versions),
         s.aiStatement,
         '        <nav class="series-nav" aria-label="Chapter navigation">',
         navLink(prev, 'prev', '&larr; Previous'),
@@ -601,6 +723,11 @@ function renderChapterPage(template, s, c) {
     ].filter(Boolean).join('\n')
   });
 }
+
+const PDF_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" ' +
+  'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+  '<path d="M4.5 9.5V3.5a1.5 1.5 0 0 1 1.5-1.5h8.5l5 5v2.5M14.5 2v5h5M4.5 20.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5"/>' +
+  '<path d="M4 18v-5.5h1.7a1.6 1.6 0 0 1 0 3.2H4M10.2 12.5v5.5h1.3a2.4 2.4 0 0 0 2.4-2.4v-.7a2.4 2.4 0 0 0-2.4-2.4zM17 18v-5.5h3.2M17 15.2h2.6"/></svg>';
 
 // One-page view: chapter titles become h2, so each chapter's headings move down a level.
 // Citations are numbered across the whole series and listed once at the end.
@@ -616,7 +743,15 @@ function renderSeriesAllPage(template, series) {
     date: s.date, modified: s.sortDate, tags: s.tags, series: s,
     main: [
       renderTocLayout(s, {
-        head: ['        <h1>' + esc(s.title) + draftBadge(s) + '</h1>', '        ' + renderDate(s.date)],
+        head: [
+          '        <div class="title-row"><h1>' + esc(s.title) + draftBadge(s) + '</h1>' +
+            '<a class="pdf-download" href="' + s.pdfUrl + '" download aria-label="Download PDF" title="Download PDF">' +
+            PDF_ICON + '</a></div>',
+          '        <p class="print-byline">Pascal Wullschleger</p>',
+          '        ' + renderDate(s.date),
+          '        <p class="print-source">Online version: <a href="' + SITE_URL + '/' + s.allUrl + '">' +
+            SITE_URL + '/' + s.allUrl + '</a></p>'
+        ],
         heading: 'Contents',
         links: '<a href="' + s.url + '">Series overview</a>',
         tags: s.tags, listOpts: { anchors: true }
@@ -638,6 +773,7 @@ function renderSeriesAllPage(template, series) {
           '          </div>',
           '        </section>'
         ].join('\n'),
+        renderChangelog(seriesVersions(s)),
         s.aiStatement
       ])
     ].filter(Boolean).join('\n')
@@ -695,6 +831,56 @@ function renderTikz(destDir) {
   return figures.length;
 }
 
+// PDF of a series: its one-page view printed with headless Chrome, styled by the
+// @media print rules in style.css. Cached in .pdf-cache/ by a hash of the page, the
+// stylesheet and the images, so Chrome only runs when one of them changed.
+const PDF_CACHE = '.pdf-cache';
+const CHROME_NAMES = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'];
+
+function findChrome() {
+  const found = [process.env.CHROME_PATH, ...CHROME_NAMES]
+    .find(cmd => cmd && spawnSync(cmd, ['--version']).status === 0);
+  if (!found) throw new Error('Series PDFs need Chrome or Chromium (set CHROME_PATH if it is not on the PATH)');
+  return found;
+}
+
+function renderSeriesPdf(page, pdfUrl) {
+  const pageDir = path.join(outDir, path.dirname(page.url));
+  // Links to other pages must work outside the site; #anchors stay inside the PDF
+  const html = page.html.replace(/(<a\b[^>]*?\bhref=")(?![a-z][a-z0-9+.-]*:|#)([^"]*)"/gi,
+    (_, pre, ref) => pre + esc(new URL(ref, SITE_URL + '/' + page.url).href) + '"');
+  const hash = crypto.createHash('sha256').update(html).update(fs.readFileSync(path.join(outDir, 'style.css')));
+  [...html.matchAll(/<img\b[^>]*?\bsrc="(?![a-z][a-z0-9+.-]*:)([^"]+)"/gi)]
+    .map(m => path.join(pageDir, m[1])).filter(f => fs.existsSync(f))
+    .forEach(f => hash.update(fs.readFileSync(f)));
+  const name = path.basename(pdfUrl, '.pdf');
+  const cached = path.join(PDF_CACHE, name + '-' + hash.digest('hex').slice(0, 16) + '.pdf');
+  fs.mkdirSync(PDF_CACHE, { recursive: true });
+  if (!fs.existsSync(cached)) {
+    console.log('Printing ' + pdfUrl);
+    const tmp = path.resolve(fs.mkdtempSync(path.join(PDF_CACHE, 'tmp-')));
+    const source = path.join(pageDir, '.print-' + process.pid + '.html');  // next to the page, so relative paths resolve
+    try {
+      fs.writeFileSync(source, html);
+      run(findChrome(), ['--headless', '--disable-gpu', '--user-data-dir=' + path.join(tmp, 'profile'),
+                         '--no-pdf-header-footer', '--generate-pdf-document-outline', '--virtual-time-budget=10000',
+                         '--print-to-pdf=' + path.join(tmp, 'out.pdf'), pathToFileURL(path.resolve(source)).href]);
+      // Another build deletes _site, and Chrome then prints an error page without failing
+      if (!fs.existsSync(source)) throw new Error(pdfUrl + ': another build ran at the same time, build again');
+      fs.renameSync(path.join(tmp, 'out.pdf'), cached);
+    } finally {
+      fs.rmSync(source, { force: true });
+      fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    }
+    fs.readdirSync(PDF_CACHE).forEach(f => {
+      if (f.endsWith('.pdf') && f.slice(0, -21) === name && f !== path.basename(cached)) {
+        fs.rmSync(path.join(PDF_CACHE, f), { force: true });
+      }
+    });
+  }
+  fs.copyFileSync(cached, path.join(outDir, pdfUrl));
+}
+
 const sorted = sortedEntries(entries);
 const posts  = loadEntries();
 
@@ -744,24 +930,26 @@ const blogTemplate = fs.readFileSync('blog.html', 'utf8');
 const pages = [];  // { url, html, lastmod, hidden }
 posts.forEach(p => {
   if (p.kind === 'post') {
-    pages.push({ url: p.url, html: renderPostPage(blogTemplate, p), lastmod: p.date, hidden: p.hidden });
+    pages.push({ url: p.url, html: renderPostPage(blogTemplate, p), lastmod: p.modified, hidden: p.hidden });
     return;
   }
   pages.push({ url: p.url, html: renderSeriesPage(blogTemplate, p), lastmod: p.sortDate, hidden: p.hidden });
   p.chapters.forEach(c => {
-    pages.push({ url: c.url, html: renderChapterPage(blogTemplate, p, c), lastmod: c.date,
+    pages.push({ url: c.url, html: renderChapterPage(blogTemplate, p, c), lastmod: c.modified,
                  hidden: p.hidden || c.hidden });
   });
   if (p.fullView) p.fullView.chapters.filter(c => c.hidden).forEach(c => {
     pages.push({ url: c.url, html: renderChapterPage(blogTemplate, p.fullView, c), lastmod: c.date, hidden: true });
   });
-  pages.push({ url: p.allUrl, html: renderSeriesAllPage(blogTemplate, p), lastmod: p.sortDate, hidden: p.hidden });
+  pages.push({ url: p.allUrl, html: renderSeriesAllPage(blogTemplate, p), lastmod: p.sortDate, hidden: p.hidden,
+               pdfUrl: p.pdfUrl });
 });
 pages.forEach(pg => {
   const file = path.join(outDir, pg.url);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, pg.html);
 });
+pages.filter(pg => pg.pdfUrl).forEach(pg => renderSeriesPdf(pg, pg.pdfUrl));
 
 let blogHtml = fs.readFileSync(path.join(outDir, 'blog.html'), 'utf8');
 const listed = posts.filter(p => !p.hidden);
