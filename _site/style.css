@@ -342,6 +342,13 @@ p:last-child { margin-bottom: 0; }
   align-self: center;
 }
 
+/* Shrinks with the window before the affiliations would have to wrap */
+.avatar-slot .nav-avatar {
+  width: clamp(100px, 100vw - 645px, 150px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
 .nav-avatar {
   display: block;
   width: 150px;
@@ -1341,6 +1348,21 @@ footer .profile-links { gap: 1.1rem; }
   }
   .toc-main { margin-top: 0; }
   :root[data-toc="collapsed"] .toc-side { padding-bottom: 0; margin-bottom: 1rem; border-bottom: none; }
+}
+
+/* Two header rows: name left and photo right, then the menu. Starts where the photo has
+   shrunk to 100px (see .avatar-slot). Screen only, since paper is this narrow too. */
+@media screen and (max-width: 745px) {
+  .site-nav:not(.site-nav-minimal) > .container { grid-template-columns: minmax(0, 1fr) auto; }
+  .site-nav:not(.site-nav-minimal) nav {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: start;
+    margin-top: 0.4rem;
+  }
+  .avatar-slot .nav-avatar { width: clamp(72px, 100vw - 345px, 100px); }
+  .brand-name { font-size: clamp(18px, 5.8vw, 22px); }
+  .post-body .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2rem 0; }
 }
 
 @media (max-width: 600px) {
