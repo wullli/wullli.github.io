@@ -4,19 +4,24 @@
   document.documentElement.setAttribute('data-theme', theme);
 
   var ACCENTS = {
+    jade:       { dot: '#2f9e78',
+      light: { accent: '#038461', 'accent-muted': '#93cdb5', 'accent-dark': '#017354', 'link-vis': '#017354' },
+      dark:  { accent: '#4fb892', 'accent-muted': '#1a4636', 'accent-dark': '#72d3b0', 'link-vis': '#3f9e7c' } },
     sapphire:   { dot: '#2a7fd4',
-      light: { accent: '#1a6abf', 'accent-muted': '#90b8e8', 'accent-dark': '#0f4a8a', 'link-vis': '#0f4a8a' },
+      light: { accent: '#0474d9', 'accent-muted': '#90b8e8', 'accent-dark': '#0265bf', 'link-vis': '#0265bf' },
       dark:  { accent: '#5a9fe0', 'accent-muted': '#1a3a5a', 'accent-dark': '#78b8f0', 'link-vis': '#4a8fd0' } },
     terracotta: { dot: '#c05a38',
-      light: { accent: '#c05a38', 'accent-muted': '#e09a80', 'accent-dark': '#8a3822', 'link-vis': '#8a3822' },
-      dark:  { accent: '#e07858', 'accent-muted': '#5a2818', 'accent-dark': '#f09070', 'link-vis': '#c06040' } },
-    plum:       { dot: '#9b59b6',
-      light: { accent: '#7a2e87', 'accent-muted': '#c9a0d8', 'accent-dark': '#5c1f68', 'link-vis': '#5c1f68' },
-      dark:  { accent: '#c97fda', 'accent-muted': '#5a2e6a', 'accent-dark': '#d89ae8', 'link-vis': '#b367cc' } }
+      light: { accent: '#d04403', 'accent-muted': '#e09a80', 'accent-dark': '#b63b03', 'link-vis': '#b63b03' },
+      dark:  { accent: '#e07858', 'accent-muted': '#5a2818', 'accent-dark': '#f09070', 'link-vis': '#c06040' } }
   };
 
   window._ACCENTS = ACCENTS;
-  window._currentAccent = (function () { try { return localStorage.getItem('accent') || 'sapphire'; } catch (e) { return 'sapphire'; } }());
+  window._currentAccent = (function () {
+    try {
+      var stored = localStorage.getItem('accent');
+      return ACCENTS[stored] ? stored : 'jade';
+    } catch (e) { return 'jade'; }
+  }());
 
   function applyAccentVars(name, themeOverride) {
     var dark = (themeOverride || document.documentElement.getAttribute('data-theme')) === 'dark';
