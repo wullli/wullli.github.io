@@ -16,7 +16,12 @@ Chapters need `title`; `date`/`tags` default to the series'. Builds an overview
 with every chapter on one page. That page has a button for a PDF of the series
 (`posts/<series>/<series>.pdf`), printed at build time with headless Chrome and the `@media print`
 rules in `style.css`. This needs Chrome or Chromium (`CHROME_PATH` if it is not on the PATH); PDFs
-are cached in `.pdf-cache/`, so only changed series print again. The series is a single entry on the blog, dated by its newest chapter.
+are cached in `.pdf-cache/`, so only changed series print again. The one-page view is always marked
+noindex and left out of the sitemap, so it does not compete with the chapters in search. The series is a single entry on the blog, dated by its newest chapter.
+
+Link previews (`og:image`) show the first figure of a post or chapter. A series overview uses the first
+figure of its chapters. The build renders them as PNGs to `images/previews/` with headless Chrome and
+caches them in `.preview-cache/`.
 
 `posts/_ai_statement.md` is shown at the end of every post. A series can override it with
 `posts/<series>/_ai_statement.md`, used on all of its chapters and the one-page view.

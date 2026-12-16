@@ -1,6 +1,6 @@
 ---
 title: What is Probabilistic Programming?
-date: 2026-10-13
+date: 2026-12-16
 summary: This article is intended as my way to learn Pyro, though it may be useful for someone else.
 tags: pyro, probabilistic programming, bayesian inference
 draft: true

@@ -1,6 +1,7 @@
 node_modules/
 .tikz-cache/
 .pdf-cache/
+.preview-cache/
 .claude/
 
 # LaTeX build artifacts

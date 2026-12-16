@@ -1,6 +1,6 @@
 ---
 title: Variational Inference
-date: 2026-10-13
+date: 2026-12-16
 summary: Why exact Bayesian inference is intractable, and how variational inference and the evidence lower bound (ELBO) turn it into an optimization problem.
 tags: variational inference, elbo, bayesian inference, bayesian neural networks
 draft: true

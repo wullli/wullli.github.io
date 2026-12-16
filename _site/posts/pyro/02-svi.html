@@ -20,17 +20,21 @@
   <script src="../../pubs.js" defer></script>
   <link rel="stylesheet" href="../../style.css">
   <meta property="og:site_name" content="Pascal Wullschleger">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://wullli.github.io/images/previews/bnn_network.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Example Bayesian neural network with 2 inputs, 5 hidden units and 15 weights, each with the same prior N(0, 1); the 6 biases are not shown">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="keywords" content="variational inference, elbo, bayesian inference, bayesian neural networks">
-  <meta property="article:published_time" content="2026-10-13">
-  <meta property="article:modified_time" content="2026-10-13">
+  <meta property="article:published_time" content="2026-12-16">
+  <meta property="article:modified_time" content="2026-12-16">
   <meta property="article:author" content="Pascal Wullschleger">
   <meta property="article:section" content="Probabilistic Programming &amp; Variational Inference with Pyro">
   <meta property="article:tag" content="variational inference">
   <meta property="article:tag" content="elbo">
   <meta property="article:tag" content="bayesian inference">
   <meta property="article:tag" content="bayesian neural networks">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Variational Inference · Probabilistic Programming & Variational Inference with Pyro","description":"Why exact Bayesian inference is intractable, and how variational inference and the evidence lower bound (ELBO) turn it into an optimization problem.","url":"https://wullli.github.io/posts/pyro/02-svi.html","mainEntityOfPage":"https://wullli.github.io/posts/pyro/02-svi.html","datePublished":"2026-10-13","dateModified":"2026-10-13","author":{"@type":"Person","name":"Pascal Wullschleger","url":"https://wullli.github.io/"},"keywords":"variational inference, elbo, bayesian inference, bayesian neural networks","inLanguage":"en","isPartOf":{"@type":"Blog","name":"Probabilistic Programming & Variational Inference with Pyro","url":"https://wullli.github.io/posts/pyro.html"},"position":2}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Variational Inference · Probabilistic Programming & Variational Inference with Pyro","description":"Why exact Bayesian inference is intractable, and how variational inference and the evidence lower bound (ELBO) turn it into an optimization problem.","image":"https://wullli.github.io/images/previews/bnn_network.png","url":"https://wullli.github.io/posts/pyro/02-svi.html","mainEntityOfPage":"https://wullli.github.io/posts/pyro/02-svi.html","datePublished":"2026-12-16","dateModified":"2026-12-16","author":{"@type":"Person","name":"Pascal Wullschleger","url":"https://wullli.github.io/"},"keywords":"variational inference, elbo, bayesian inference, bayesian neural networks","inLanguage":"en","isPartOf":{"@type":"Blog","name":"Probabilistic Programming & Variational Inference with Pyro","url":"https://wullli.github.io/posts/pyro.html"},"position":2}</script>
   <link rel="stylesheet" href="../../katex/katex.min.css">
 </head>
 <body>
@@ -68,7 +72,7 @@
         <div class="blog-layout toc-layout">
           <header class="toc-head">
         <h1>Variational Inference <span class="draft-badge">Draft</span></h1>
-        <time class="post-date" datetime="2026-10-13">13 October 2026</time>
+        <time class="post-date" datetime="2026-12-16">16 December 2026</time>
           </header>
           <nav class="post-index toc-side" aria-label="Series">
             <div class="toc-bar">
@@ -308,7 +312,7 @@ step by step.</p>
         <section class="changelog" aria-label="Changelog">
           <p class="changelog-title">Changelog</p>
           <ol reversed>
-            <li><span class="version-num">v1</span><time class="post-date" datetime="2026-10-13">13 October 2026</time><span>First published.</span></li>
+            <li><span class="version-num">v1</span><time class="post-date" datetime="2026-12-16">16 December 2026</time><span>First published.</span></li>
           </ol>
         </section>
         <aside class="post-author" aria-label="Author">

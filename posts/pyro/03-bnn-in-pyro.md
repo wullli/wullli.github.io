@@ -1,6 +1,6 @@
 ---
 title: Pyro Through the Example of a BNN
-date: 2026-10-13
+date: 2026-12-16
 summary: Implementing the Bayesian neural network from the previous part in Pyro and training it with stochastic variational inference (SVI).
 tags: pyro, bayesian neural networks, variational inference
 draft: true

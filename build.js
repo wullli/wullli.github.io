@@ -593,17 +593,34 @@ function moveAuthorToPostEnd(html) {
     : html.replace('      </article>', () => card + '      </article>');
 }
 
+// Link previews: the first figure of a page on a white 1200x630 card. Social sites do not
+// show SVGs, so renderPreview makes a PNG of every figure collected here.
+const PREVIEW_DIR = 'images/previews';
+const PREVIEW_SIZE = { width: 1200, height: 630 };
+const previewFigures = new Set();
+
+const previewUrl = figure => PREVIEW_DIR + '/' + path.basename(figure).replace(/\.\w+$/, '') + '.png';
+
+function firstFigure(html) {
+  const [, src, alt] = html.match(/<img src="(images\/[^"]+)" alt="([^"]*)"/) || [];
+  return src && { src, alt };
+}
+
 // Search/social metadata for a blog page: keywords, Open Graph article tags,
 // and schema.org JSON-LD (BlogPosting, or a Blog for a series overview, linked
 // to its series via isPartOf so search engines see chapters as one work).
 function renderArticleMeta(page, url) {
   const tags = page.tags || [];
   const author = { '@type': 'Person', name: 'Pascal Wullschleger', url: SITE_URL + '/' };
+  const figure = firstFigure(page.figureHtml || page.main);
+  const image = figure && SITE_URL + '/' + previewUrl(figure.src);
+  if (figure) previewFigures.add(figure.src);
   const ld = {
     '@context': 'https://schema.org',
     '@type': page.type === 'series' ? 'Blog' : 'BlogPosting',
     headline: page.title,
     description: page.desc,
+    image,
     url,
     mainEntityOfPage: url,
     datePublished: page.date,
@@ -618,7 +635,13 @@ function renderArticleMeta(page, url) {
   }
   return [
     '  <meta property="og:site_name" content="Pascal Wullschleger">',
-    '  <meta name="twitter:card" content="summary">',
+    ...(figure ? [
+      '  <meta property="og:image" content="' + image + '">',
+      '  <meta property="og:image:width" content="' + PREVIEW_SIZE.width + '">',
+      '  <meta property="og:image:height" content="' + PREVIEW_SIZE.height + '">',
+      '  <meta property="og:image:alt" content="' + figure.alt + '">',
+      '  <meta name="twitter:card" content="summary_large_image">'
+    ] : ['  <meta name="twitter:card" content="summary">']),
     tags.length ? '  <meta name="keywords" content="' + esc(tags.join(', ')) + '">' : '',
     page.date ? '  <meta property="article:published_time" content="' + page.date + '">' : '',
     page.modified ? '  <meta property="article:modified_time" content="' + page.modified + '">' : '',
@@ -647,7 +670,7 @@ function renderPage(template, page) {
   html = setAttr(html, '<meta property="og:description" content="', desc);
   html = setAttr(html, '<meta property="og:url" content="', url);
   html = html.replace('</head>', () => renderArticleMeta(page, url) + '</head>');
-  if (page.hidden) html = html.replace('</head>', () => '  <meta name="robots" content="noindex">\n</head>');
+  if (page.hidden || page.noindex) html = html.replace('</head>', () => '  <meta name="robots" content="noindex">\n</head>');
   html = html.replace(/<main>[\s\S]*<\/main>/, () => [
     '<main>',
     '    <div class="container">',
@@ -681,7 +704,8 @@ function renderPostPage(template, p) {
 
 function renderSeriesPage(template, s) {
   return renderPage(template, { hidden: s.hidden, url: s.url, title: s.title, desc: s.summary || s.title,
-                                date: s.date, modified: s.sortDate, tags: s.tags, type: 'series', main: [
+                                date: s.date, modified: s.sortDate, tags: s.tags, type: 'series',
+                                figureHtml: s.chapters.map(c => c.html).join(''), main: [
     '        <p class="post-back"><a href="blog.html">&larr; All posts</a></p>',
     '        <p class="series-kicker">Series' + partsBadge(s) + '</p>',
     '        <h1>' + esc(s.title) + draftBadge(s) + '</h1>',
@@ -731,6 +755,7 @@ const PDF_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="t
 
 // One-page view: chapter titles become h2, so each chapter's headings move down a level.
 // Citations are numbered across the whole series and listed once at the end.
+// Always noindex and not in the sitemap: it repeats the chapters and would compete with them in search.
 function renderSeriesAllPage(template, series) {
   const demote = html => html.replace(/<(\/?)h([2-5])\b/g, (_, slash, n) => '<' + slash + 'h' + (+n + 1));
   const citations = citer('ref-' + series.slug);
@@ -739,7 +764,7 @@ function renderSeriesAllPage(template, series) {
   }) })) };
   const bibliography = citations.references();
   return renderPage(template, {
-    hidden: s.hidden, url: s.allUrl, title: s.title + ' (all chapters)', desc: s.summary || s.title,
+    hidden: s.hidden, noindex: true, url: s.allUrl, title: s.title + ' (all chapters)', desc: s.summary || s.title,
     date: s.date, modified: s.sortDate, tags: s.tags, series: s,
     main: [
       renderTocLayout(s, {
@@ -831,6 +856,45 @@ function renderTikz(destDir) {
   return figures.length;
 }
 
+// PNG card of a figure for link previews, cached in .preview-cache/ by a hash of the
+// figure and the card markup.
+const PREVIEW_CACHE = '.preview-cache';
+
+function renderPreview(figure) {
+  const image = fs.readFileSync(path.join(outDir, figure));
+  const copy = 'figure' + path.extname(figure);
+  const card = '<!DOCTYPE html><style>body{margin:0;background:#fff}' +
+    'img{display:block;box-sizing:border-box;width:' + PREVIEW_SIZE.width + 'px;height:' + PREVIEW_SIZE.height +
+    'px;padding:40px;object-fit:contain}</style><img src="' + copy + '">';
+  const hash = crypto.createHash('sha256').update(card).update(image).digest('hex').slice(0, 16);
+  const name = path.basename(previewUrl(figure), '.png');
+  const cached = path.join(PREVIEW_CACHE, name + '-' + hash + '.png');
+  fs.mkdirSync(PREVIEW_CACHE, { recursive: true });
+  if (!fs.existsSync(cached)) {
+    console.log('Rendering ' + previewUrl(figure));
+    const tmp = path.resolve(fs.mkdtempSync(path.join(PREVIEW_CACHE, 'tmp-')));
+    try {
+      fs.writeFileSync(path.join(tmp, copy), image);
+      fs.writeFileSync(path.join(tmp, 'card.html'), card);
+      run(findChrome(), ['--headless', '--disable-gpu', '--user-data-dir=' + path.join(tmp, 'profile'),
+                         '--hide-scrollbars', '--force-device-scale-factor=1',
+                         '--window-size=' + PREVIEW_SIZE.width + ',' + PREVIEW_SIZE.height,
+                         '--screenshot=' + path.join(tmp, 'out.png'), pathToFileURL(path.join(tmp, 'card.html')).href]);
+      fs.renameSync(path.join(tmp, 'out.png'), cached);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    }
+    fs.readdirSync(PREVIEW_CACHE).forEach(f => {
+      if (f.endsWith('.png') && f.slice(0, -21) === name && f !== path.basename(cached)) {
+        fs.rmSync(path.join(PREVIEW_CACHE, f), { force: true });
+      }
+    });
+  }
+  const dest = path.join(outDir, previewUrl(figure));
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.copyFileSync(cached, dest);
+}
+
 // PDF of a series: its one-page view printed with headless Chrome, styled by the
 // @media print rules in style.css. Cached in .pdf-cache/ by a hash of the page, the
 // stylesheet and the images, so Chrome only runs when one of them changed.
@@ -840,7 +904,7 @@ const CHROME_NAMES = ['google-chrome', 'google-chrome-stable', 'chromium', 'chro
 function findChrome() {
   const found = [process.env.CHROME_PATH, ...CHROME_NAMES]
     .find(cmd => cmd && spawnSync(cmd, ['--version']).status === 0);
-  if (!found) throw new Error('Series PDFs need Chrome or Chromium (set CHROME_PATH if it is not on the PATH)');
+  if (!found) throw new Error('Series PDFs and link previews need Chrome or Chromium (set CHROME_PATH if it is not on the PATH)');
   return found;
 }
 
@@ -927,7 +991,7 @@ fs.cpSync(path.join(katexDist, 'fonts'), path.join(outDir, 'katex', 'fonts'), { 
 
 // Blog: post/series/chapter pages, post list, sitemap
 const blogTemplate = fs.readFileSync('blog.html', 'utf8');
-const pages = [];  // { url, html, lastmod, hidden }
+const pages = [];  // { url, html, lastmod, hidden, noindex, pdfUrl }
 posts.forEach(p => {
   if (p.kind === 'post') {
     pages.push({ url: p.url, html: renderPostPage(blogTemplate, p), lastmod: p.modified, hidden: p.hidden });
@@ -942,13 +1006,14 @@ posts.forEach(p => {
     pages.push({ url: c.url, html: renderChapterPage(blogTemplate, p.fullView, c), lastmod: c.date, hidden: true });
   });
   pages.push({ url: p.allUrl, html: renderSeriesAllPage(blogTemplate, p), lastmod: p.sortDate, hidden: p.hidden,
-               pdfUrl: p.pdfUrl });
+               noindex: true, pdfUrl: p.pdfUrl });
 });
 pages.forEach(pg => {
   const file = path.join(outDir, pg.url);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, pg.html);
 });
+previewFigures.forEach(renderPreview);
 pages.filter(pg => pg.pdfUrl).forEach(pg => renderSeriesPdf(pg, pg.pdfUrl));
 
 let blogHtml = fs.readFileSync(path.join(outDir, 'blog.html'), 'utf8');
@@ -959,7 +1024,7 @@ if (hasMath(blogContent)) blogHtml = withKatexCss(blogHtml, '');
 fs.writeFileSync(path.join(outDir, 'blog.html'), blogHtml);
 
 let sitemap = fs.readFileSync(path.join(outDir, 'sitemap.xml'), 'utf8');
-sitemap = sitemap.replace('</urlset>', () => pages.filter(pg => !pg.hidden).map(pg => [
+sitemap = sitemap.replace('</urlset>', () => pages.filter(pg => !pg.hidden && !pg.noindex).map(pg => [
   '  <url>',
   '    <loc>' + SITE_URL + '/' + pg.url + '</loc>',
   '    <lastmod>' + pg.lastmod + '</lastmod>',
