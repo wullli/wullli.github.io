@@ -639,7 +639,7 @@ function renderPage(template, page) {
   const setAttr = (h, prefix, value) =>
     h.replace(new RegExp('(' + prefix + ')[^"]*'), (_, pre) => pre + value);
   let html = template.replace(/<title>[\s\S]*?<\/title>/,
-    () => '<title>' + esc(page.title) + ' &mdash; Pascal Wullschleger</title>');
+    () => '<title>' + esc(page.title) + ' - Pascal Wullschleger</title>');
   html = setAttr(html, '<meta name="description" content="', desc);
   html = setAttr(html, '<link rel="canonical" href="', url);
   html = setAttr(html, '<meta property="og:type" content="', 'article');
