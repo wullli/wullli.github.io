@@ -11,7 +11,7 @@ draft: true
 One of my supervisors told me his PhD supervisor would always tell him "Math is easy until you try to solve an example". The same holds for ML in my experience. 
 In order to understand the fundamentals of Pyro, we will implement the example BNN from the last part in Pyro and test the implementation on the Pima Indians Diabetes Database [@smith1988adap] 
 through OpenML [@vanschoren2014openml]. The dataset contains 768 patients with eight attributes each and a binary target that indicates whether or not the patient exhibited signs of
-diabetes when the measurements were taken. It therefore represents a binary classification problem. To match the example BNN, we will only consider two attributes as input
+diabetes in the past or at measurement. It therefore represents a binary classification problem. To match the example BNN, we will only consider two attributes as input
 for the classifier: Plasma glucose concentration at 2 hours in an oral glucose tolerance test and age (years). 
 
 
@@ -312,7 +312,7 @@ In the plot we can clearly see that the distributions are different.
 
 
 To get an understanding of what decision boundaries our model learns, we can plot them (left), since our features are only two-dimensional. Thin lines indicate the decision boundaries of networks sampled from $q$. The
-thick line indicates the decision boundary of the mean prediction. This way we can visually see the uncertainty of the boundary. Looking at the plot on the right, we can see that the uncertainty of our model increases for regions not covered by our data.
+thick line indicates the decision boundary of the mean prediction. This way we can visually see the uncertainty of the boundary. Looking at the plot on the right, we can see that uncertainty increases in some regions with little data, but not in all. The model can be confident where it has no data.
 
 ![Left: mean of p over the glucose and age grid, with the decision boundary of the mean (thick) and of 40 samples from q (thin). Right: standard deviation of p over the samples from q.](images/bnn_uncertainty_grid.svg)
 

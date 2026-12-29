@@ -241,6 +241,8 @@ def guide(
     )
 ```
 
+The model is not identifiable: replacing $(\cabil{\theta}, \cdiff{\beta}, z)$ with $(-\cabil{\theta}, -\cdiff{\beta}, 1 - z)$ results in an equivalent model. However, if we assume that the majority vote is mostly right, we can initialize $\cabil{\theta}$ with each annotator's accuracy against the majority vote, rescaled to $[-1, 1]$. This makes a flipped solution unlikely [@wullschleger2026learningcrowdsunsuperviseditem].
+
 
 ## Training with SVI
 

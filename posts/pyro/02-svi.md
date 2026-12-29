@@ -198,7 +198,7 @@ $$
 $$
 
 We've established that we cannot calculate the expectation in closed form. An easy way to calculate it is simply sampling weights $\boldsymbol{\theta}$ from $\cq{q}$, evaluating $\log \clik{p(\mathbf{x} \mid \boldsymbol{\theta})}$ for each sample and
-then taking the average. However, sampling is a problem, since we cannot differentiate through it, so we cannot calculate the gradient anymore.
+then taking the average. However, sampling is a problem, since we cannot backpropagate through the sample directly.
 Think of a discrete distribution over classes *apple* and *pear*. While we might have a probability for each of the classes,
 when sampling we simply pick one at random according to these probabilities. This means the outcome as a function of the probabilities is a step function, which has a derivative of 0 almost everywhere and is undefined at the steps.
 
@@ -210,17 +210,17 @@ $$
 \theta_i \sim \mathcal{N}(\cpar{\mu_i}, \cpar{\sigma_i^2})
 $$
 
-Instead, we can draw a sample $\epsilon$ from a standard normal and scale and shift it using our $\cpar{\sigma_i}$ and $\cpar{\mu_i}$:
+Instead, we can draw a sample $\epsilon_i$ from a standard normal and scale and shift it using our $\cpar{\sigma_i}$ and $\cpar{\mu_i}$:
 
 $$
-\theta_i = \cpar{\mu_i} + \cpar{\sigma_i} \epsilon
+\theta_i = \cpar{\mu_i} + \cpar{\sigma_i} \epsilon_i
 $$
 
-Since we differentiate with respect to our parameters, epsilon is considered fixed and we don't need to differentiate through any sampling.
+Since we differentiate with respect to our parameters, $\epsilon_i$ is considered fixed and we don't need to differentiate through any sampling.
 
 
 ## Conclusion
-We discussed why exact Bayesian inference does not work in practice due to difficulties with calculating or approximating integrals.
+We discussed why exact Bayesian inference does often not work in practice due to difficulties with calculating or approximating integrals.
 Subsequently, we've established alternatives to exact inference, such as SVI with ELBO and have shown how
 we can make this computationally feasible. In the next part, we will learn the fundamentals of Pyro by implementing the example BNN
 step by step.
